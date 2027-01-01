@@ -11,7 +11,9 @@
     activePreset: "equal",
     simPicks: [],
     evDraws: 6,
-    evBets: 1
+    evBets: 1,
+    prevSuiteView: "ranking",
+    prevSuiteGroup: "ALL"
   };
 
   // Exact iterative cap projection: shares (sum=1) -> inclusion probs p_i in [0,1] with exact sum = 5.0
@@ -547,6 +549,123 @@
     tbody.innerHTML = theoRow + modelRows;
   }
 
+  function renderPrevDrawSuite() {
+    const ps = state.data.prevDrawSuite;
+    const sec = document.getElementById("prevSuiteSection");
+    if (!sec) return;
+    if (!ps || !ps.strategies || ps.strategies.length === 0) {
+      sec.style.display = "none";
+      return;
+    }
+    sec.style.display = "block";
+
+    document.getElementById("prevSuiteTitle").textContent =
+      `📜 前期開獎號碼 ${ps.strategyCount} 大規則 ${ps.evalDraws.toLocaleString()} 期（${ps.evalStartDate} ～ ${ps.evalEndDate}）全景回測 ＋ 最近 20 期逐期對獎`;
+    document.getElementById("prevSuiteSub").textContent =
+      `1,000 次隨機基準：均中 ${ps.mcAvgHits} 球、2 星+ ${ps.mcWin2Pct}%、不含頭獎理論 ROI ${ps.theoRoiNoJp}%（隨機實測 ${ps.mcRoiNoJp}%）｜12 個完整年度最高勝出 ${ps.maxBeatYearsOf12}/12 年`;
+    document.getElementById("prevSuiteFdrBadge").textContent =
+      `42 規則 BH-FDR：${ps.fdrSig}/${ps.strategyCount} 顯著 ｜ Bonferroni：${ps.bonfSig}/${ps.strategyCount}`;
+
+    // View toggle
+    document.querySelectorAll("#prevSuiteViewSwitch .seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.view === state.prevSuiteView);
+    });
+    const rankWrap = document.getElementById("prevSuiteRankingWrap");
+    const ledgWrap = document.getElementById("prevSuiteLedgerWrap");
+    const grpBox = document.getElementById("prevSuiteGroupPills");
+    rankWrap.style.display = state.prevSuiteView === "ranking" ? "block" : "none";
+    ledgWrap.style.display = state.prevSuiteView === "ledger" ? "block" : "none";
+    grpBox.style.display = state.prevSuiteView === "ranking" ? "flex" : "none";
+
+    // Group filter pills
+    const groups = ["ALL", ...Array.from(new Set(ps.strategies.map((s) => s.group)))];
+    grpBox.innerHTML = "";
+    groups.forEach((g) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pill" + (state.prevSuiteGroup === g ? " active" : "");
+      btn.textContent = g === "ALL" ? "全部 42 規則" : g;
+      btn.onclick = () => {
+        state.prevSuiteGroup = g;
+        renderPrevDrawSuite();
+      };
+      grpBox.appendChild(btn);
+    });
+
+    // Ranking table
+    const filtered = ps.strategies
+      .filter((s) => state.prevSuiteGroup === "ALL" || s.group === state.prevSuiteGroup)
+      .slice()
+      .sort((a, b) => (b.avgHits - a.avgHits) || (a.pValue - b.pValue));
+
+    const rBody = document.getElementById("prevSuiteRankingBody");
+    rBody.innerHTML = "";
+    const baseTr = document.createElement("tr");
+    baseTr.className = "adv-baseline-row";
+    baseTr.innerHTML = `
+      <td>—</td>
+      <td>基準</td>
+      <td><strong>📏 理論超幾何 / 1,000 次蒙地卡羅隨機</strong></td>
+      <td><strong>${ps.theoAvgHits}</strong> / ${ps.mcAvgHits}</td>
+      <td>${ps.theoWin2Pct}% / ${ps.mcWin2Pct}%</td>
+      <td>0.00 (1.0000)</td>
+      <td>—</td>
+      <td>理論 6/12</td>
+      <td>對照基準</td>
+      <td>不含頭獎 ${ps.theoRoiNoJp}%</td>
+      <td>均勻隨機抽樣</td>
+    `;
+    rBody.appendChild(baseTr);
+
+    filtered.forEach((st, idx) => {
+      const tr = document.createElement("tr");
+      const roiCls = st.roiPct >= ps.theoRoiNoJp ? "pos" : "neg";
+      const pickTxt = st.nextPick.map(pad2).join(" ");
+      tr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td><span class="tag">${st.group}</span></td>
+        <td><strong>${st.name}</strong></td>
+        <td><strong>${st.avgHits}</strong></td>
+        <td>${st.win2Pct}%</td>
+        <td>${st.zScore} (${st.pValue})</td>
+        <td>${st.qValue}</td>
+        <td>${st.beatYearsOf12}/12</td>
+        <td>${st.h2}/${st.h3}/${st.h4}/${st.h5}</td>
+        <td class="${roiCls}">${st.roiPct}%</td>
+        <td><button type="button" class="pill adv-load-btn">${pickTxt}</button></td>
+      `;
+      tr.querySelector("button").onclick = () => {
+        state.simPicks = [...st.nextPick].sort((a, b) => a - b);
+        renderSimulatorGrid();
+        renderSimulatorResults();
+        document.getElementById("simulatorSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        showToast(`✅ 已帶入「${st.name}」下期推演：${pickTxt}`);
+      };
+      rBody.appendChild(tr);
+    });
+
+    // Recent 20-draw ledger (newest first)
+    const lBody = document.getElementById("prevSuiteLedgerBody");
+    const rows = (ps.recent20Ledger || []).slice().reverse();
+    const fmtPickHit = (nums, h) => {
+      const cls = h >= 2 ? "pos" : "";
+      return `<code>${nums.map(pad2).join(" ")}</code> <strong class="${cls}">(中${h})</strong>`;
+    };
+    lBody.innerHTML = rows
+      .map((r) => `
+        <tr>
+          <td><div class="period-main">${r.period}</div><div class="period-sub">${r.date}</div></td>
+          <td><div class="balls-row">${r.actual.map((n) => `<span class="ball sm">${pad2(n)}</span>`).join("")}</div></td>
+          <td>${fmtPickHit(r.pairDragPick, r.pairDragHits)}</td>
+          <td>${fmtPickHit(r.lag6DragPick, r.lag6DragHits)}</td>
+          <td>${fmtPickHit(r.hot10Pick, r.hot10Hits)}</td>
+          <td>${fmtPickHit(r.coldGapPick, r.coldGapHits)}</td>
+          <td>${fmtPickHit(r.hedgePick, r.hedgeHits)}</td>
+        </tr>
+      `)
+      .join("");
+  }
+
   function renderMultiAgent() {
     const ma = state.data.multiAgent;
     const sec = document.getElementById("multiAgentSection");
@@ -876,6 +995,7 @@
   function renderAll() {
     renderHeader();
     renderAdvancedModels();
+    renderPrevDrawSuite();
     renderMultiAgent();
     renderControls();
     renderNextWeekCards();
@@ -910,6 +1030,14 @@
   });
 
   document.getElementById("btnSyncNow").addEventListener("click", triggerLiveSync);
+
+  // Prev-draw suite view toggle
+  document.querySelectorAll("#prevSuiteViewSwitch .seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.prevSuiteView = btn.dataset.view;
+      renderPrevDrawSuite();
+    });
+  });
 
   // Pool mode switch
   document.querySelectorAll("#poolModeSwitch .seg-btn").forEach((btn) => {

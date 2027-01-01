@@ -104,6 +104,11 @@ try {
             & powershell -ExecutionPolicy Bypass -File "scripts/advanced_models_539.ps1" | Out-Null
         }
     }
+    if ((-not $Fast) -or (-not (Test-Path "results/goal_prev_draw_suite.json")) -or ($newCount -gt 0)) {
+        if (Test-Path "scripts/goal_deep_prev_backtest.ps1") {
+            & powershell -ExecutionPolicy Bypass -File "scripts/goal_deep_prev_backtest.ps1" | Out-Null
+        }
+    }
 
     & powershell -ExecutionPolicy Bypass -File "scripts/build_forecast_data.ps1"
     Write-Host "Website data successfully updated at $((Get-Date).ToString('yyyy-MM-dd HH:mm:ss'))."

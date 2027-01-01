@@ -516,6 +516,17 @@ if (Test-Path $advPath) {
     }
 }
 
+# --- Optional 42-Strategy 13-Year Previous-Draw Backtest Suite ---
+$prevSuiteObj = $null
+$prevSuitePath = "results/goal_prev_draw_suite.json"
+if (Test-Path $prevSuitePath) {
+    try {
+        $prevSuiteObj = Get-Content -Path $prevSuitePath -Raw -Encoding UTF8 | ConvertFrom-Json
+    } catch {
+        Write-Warning "Could not load prev-draw suite JSON: $($_.Exception.Message)"
+    }
+}
+
 $payload = [pscustomobject]@{
     generatedAt    = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")
     totalDraws     = $totalDraws
@@ -537,6 +548,7 @@ $payload = [pscustomobject]@{
     comboGate      = $comboGateObj
     multiAgent     = $multiAgentObj
     advancedModels = $advancedModelsObj
+    prevDrawSuite  = $prevSuiteObj
     historyCompact = $historyCompact.ToArray()
 }
 

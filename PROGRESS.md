@@ -16,3 +16,4 @@
 | 4 | `round4_portfolio_wheeling_backtest` | ✅ 完成 | 1 | `results/round4_portfolio_backtest.json` | 5注/期×946期完成｜最高ROI overlap_penalized_5t=-76.13% (MC隨機 -42.32%)｜任何注中2+ 51.9% |
 | 5 | `round5_statistical_rigor_stability` | ✅ 完成 | 1 | `results/round5_stability_audit.json` | 全域14策略 BH-FDR=0/14、Bonf=0/14｜跨年秩相關 ρ(24-25)=0.0424, ρ(25-26)=0.0909 |
 | 6 | `round6_next_draw_prediction_sync` | ✅ 完成 | 1 | `results/round6_next_draw_20270102.json` | 已產出 2027-01-02 5組候選號碼、總報告 results/continuous_master_report.md 並同步儀表板 |
+| 7 | `goal_prev_draw_42_suite` | ✅ 完成 | 1 | `results/goal_prev_draw_suite.json` | 42種前期開獎規則 3,777期（12完整年度）全景回測＋最近20期逐期對獎明細（BH-FDR 0/42）並整合至網站 |

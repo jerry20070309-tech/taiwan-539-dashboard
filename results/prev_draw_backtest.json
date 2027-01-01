@@ -1,0 +1,1008 @@
+{
+    "totalDraws":  4077,
+    "warmup":  100,
+    "evalDraws":  3977,
+    "evalStartDate":  "2014-04-28",
+    "evalEndDate":  "2027-01-01",
+    "recentDraws":  317,
+    "recentStartDate":  "2026-01-01",
+    "theoAvgHits":  0.641,
+    "theoWin2Pct":  11.4,
+    "theoRoiWithJp":  -44.16,
+    "theoRoiNoJp":  -71.95,
+    "mcAvgHits":  0.641,
+    "mcWin2Pct":  11.41,
+    "mcRoiWithJp":  -55.6,
+    "mcRoiNoJp":  -71.69,
+    "rawSig":  0,
+    "bonfSig":  0,
+    "fdrSig":  0,
+    "strategies":  [
+                       {
+                           "id":  "lag1_repeat",
+                           "name":  "上期原封連莊 (Lag-1)",
+                           "evalDraws":  3977,
+                           "avgHits":  0.6422,
+                           "win2Pct":  11.42,
+                           "zScore":  0.1,
+                           "pValue":  0.9171,
+                           "qValue":  0.9171,
+                           "h2":  415,
+                           "h3":  38,
+                           "h4":  1,
+                           "h5":  0,
+                           "totalPrize":  52150,
+                           "totalCost":  198850,
+                           "roiPct":  -73.77,
+                           "recentAvgHits":  0.6404,
+                           "recentWin2Pct":  10.41,
+                           "recentRoiPct":  -86.44,
+                           "nextPick":  [
+                                            3,
+                                            5,
+                                            14,
+                                            19,
+                                            38
+                                        ]
+                       },
+                       {
+                           "id":  "lag1_neighbor",
+                           "name":  "上期左右鄰號 (±1)",
+                           "evalDraws":  3977,
+                           "avgHits":  0.6432,
+                           "win2Pct":  11.52,
+                           "zScore":  0.19,
+                           "pValue":  0.8464,
+                           "qValue":  0.9171,
+                           "h2":  424,
+                           "h3":  34,
+                           "h4":  0,
+                           "h5":  0,
+                           "totalPrize":  31400,
+                           "totalCost":  198850,
+                           "roiPct":  -84.21,
+                           "recentAvgHits":  0.694,
+                           "recentWin2Pct":  13.25,
+                           "recentRoiPct":  -78.86,
+                           "nextPick":  [
+                                            2,
+                                            4,
+                                            6,
+                                            20,
+                                            37
+                                        ]
+                       },
+                       {
+                           "id":  "lag1_mirror",
+                           "name":  "上期鏡像對稱號 (40−x)",
+                           "evalDraws":  3977,
+                           "avgHits":  0.6495,
+                           "win2Pct":  12.45,
+                           "zScore":  0.75,
+                           "pValue":  0.4506,
+                           "qValue":  0.8912,
+                           "h2":  455,
+                           "h3":  39,
+                           "h4":  1,
+                           "h5":  0,
+                           "totalPrize":  54450,
+                           "totalCost":  198850,
+                           "roiPct":  -72.62,
+                           "recentAvgHits":  0.6593,
+                           "recentWin2Pct":  11.36,
+                           "recentRoiPct":  -82.33,
+                           "nextPick":  [
+                                            2,
+                                            21,
+                                            26,
+                                            35,
+                                            37
+                                        ]
+                       },
+                       {
+                           "id":  "lag1_same_tail",
+                           "name":  "上期同尾號延伸",
+                           "evalDraws":  3977,
+                           "avgHits":  0.6457,
+                           "win2Pct":  11.44,
+                           "zScore":  0.42,
+                           "pValue":  0.6759,
+                           "qValue":  0.8912,
+                           "h2":  411,
+                           "h3":  43,
+                           "h4":  1,
+                           "h5":  0,
+                           "totalPrize":  53450,
+                           "totalCost":  198850,
+                           "roiPct":  -73.12,
+                           "recentAvgHits":  0.6341,
+                           "recentWin2Pct":  11.36,
+                           "recentRoiPct":  -85.49,
+                           "nextPick":  [
+                                            4,
+                                            8,
+                                            23,
+                                            25,
+                                            34
+                                        ]
+                       },
+                       {
+                           "id":  "lag6_repeat",
+                           "name":  "上週同期原號 (Lag-6)",
+                           "evalDraws":  3977,
+                           "avgHits":  0.648,
+                           "win2Pct":  11.26,
+                           "zScore":  0.62,
+                           "pValue":  0.5354,
+                           "qValue":  0.8912,
+                           "h2":  414,
+                           "h3":  32,
+                           "h4":  2,
+                           "h5":  0,
+                           "totalPrize":  70300,
+                           "totalCost":  198850,
+                           "roiPct":  -64.65,
+                           "recentAvgHits":  0.6183,
+                           "recentWin2Pct":  9.46,
+                           "recentRoiPct":  -88.96,
+                           "nextPick":  [
+                                            7,
+                                            25,
+                                            27,
+                                            30,
+                                            34
+                                        ]
+                       },
+                       {
+                           "id":  "last2_hot",
+                           "name":  "近 2 期重疊與熱號",
+                           "evalDraws":  3977,
+                           "avgHits":  0.6447,
+                           "win2Pct":  11.49,
+                           "zScore":  0.33,
+                           "pValue":  0.7427,
+                           "qValue":  0.8912,
+                           "h2":  411,
+                           "h3":  46,
+                           "h4":  0,
+                           "h5":  0,
+                           "totalPrize":  34350,
+                           "totalCost":  198850,
+                           "roiPct":  -82.73,
+                           "recentAvgHits":  0.5615,
+                           "recentWin2Pct":  8.83,
+                           "recentRoiPct":  -89.59,
+                           "nextPick":  [
+                                            14,
+                                            19,
+                                            30,
+                                            36,
+                                            38
+                                        ]
+                       },
+                       {
+                           "id":  "lag1_drag_top5",
+                           "name":  "上期歷史拖牌 Top-5 (Lag-1 Drag)",
+                           "evalDraws":  3977,
+                           "avgHits":  0.6369,
+                           "win2Pct":  10.89,
+                           "zScore":  -0.37,
+                           "pValue":  0.7137,
+                           "qValue":  0.8912,
+                           "h2":  391,
+                           "h3":  40,
+                           "h4":  2,
+                           "h5":  0,
+                           "totalPrize":  71550,
+                           "totalCost":  198850,
+                           "roiPct":  -64.02,
+                           "recentAvgHits":  0.5962,
+                           "recentWin2Pct":  10.09,
+                           "recentRoiPct":  -88.33,
+                           "nextPick":  [
+                                            5,
+                                            10,
+                                            17,
+                                            27,
+                                            37
+                                        ]
+                       },
+                       {
+                           "id":  "lag6_drag_top5",
+                           "name":  "上週同期歷史拖牌 Top-5 (Lag-6 Drag)",
+                           "evalDraws":  3977,
+                           "avgHits":  0.6502,
+                           "win2Pct":  11.72,
+                           "zScore":  0.82,
+                           "pValue":  0.4113,
+                           "qValue":  0.8912,
+                           "h2":  424,
+                           "h3":  40,
+                           "h4":  2,
+                           "h5":  0,
+                           "totalPrize":  73200,
+                           "totalCost":  198850,
+                           "roiPct":  -63.19,
+                           "recentAvgHits":  0.7003,
+                           "recentWin2Pct":  12.62,
+                           "recentRoiPct":  -84.23,
+                           "nextPick":  [
+                                            1,
+                                            5,
+                                            12,
+                                            26,
+                                            38
+                                        ]
+                       },
+                       {
+                           "id":  "lag123_decay_drag",
+                           "name":  "近 3 期衰減加權拖牌 (0.5/0.3/0.2)",
+                           "evalDraws":  3977,
+                           "avgHits":  0.6462,
+                           "win2Pct":  11.59,
+                           "zScore":  0.46,
+                           "pValue":  0.6435,
+                           "qValue":  0.8912,
+                           "h2":  432,
+                           "h3":  29,
+                           "h4":  0,
+                           "h5":  0,
+                           "totalPrize":  30300,
+                           "totalCost":  198850,
+                           "roiPct":  -84.76,
+                           "recentAvgHits":  0.5804,
+                           "recentWin2Pct":  9.78,
+                           "recentRoiPct":  -88.64,
+                           "nextPick":  [
+                                            5,
+                                            17,
+                                            25,
+                                            27,
+                                            37
+                                        ]
+                       },
+                       {
+                           "id":  "lag1_cooccur",
+                           "name":  "上期強共現關聯 Top-5",
+                           "evalDraws":  3977,
+                           "avgHits":  0.6515,
+                           "win2Pct":  11.84,
+                           "zScore":  0.93,
+                           "pValue":  0.3504,
+                           "qValue":  0.8912,
+                           "h2":  429,
+                           "h3":  41,
+                           "h4":  1,
+                           "h5":  0,
+                           "totalPrize":  53750,
+                           "totalCost":  198850,
+                           "roiPct":  -72.97,
+                           "recentAvgHits":  0.6341,
+                           "recentWin2Pct":  11.04,
+                           "recentRoiPct":  -82.65,
+                           "nextPick":  [
+                                            1,
+                                            7,
+                                            8,
+                                            23,
+                                            27
+                                        ]
+                       },
+                       {
+                           "id":  "last10_hot5",
+                           "name":  "近 10 期熱門號碼 Top-5",
+                           "evalDraws":  3977,
+                           "avgHits":  0.6548,
+                           "win2Pct":  12.32,
+                           "zScore":  1.23,
+                           "pValue":  0.2205,
+                           "qValue":  0.8912,
+                           "h2":  454,
+                           "h3":  35,
+                           "h4":  1,
+                           "h5":  0,
+                           "totalPrize":  53200,
+                           "totalCost":  198850,
+                           "roiPct":  -73.25,
+                           "recentAvgHits":  0.5678,
+                           "recentWin2Pct":  11.04,
+                           "recentRoiPct":  -88.96,
+                           "nextPick":  [
+                                            7,
+                                            14,
+                                            16,
+                                            36,
+                                            38
+                                        ]
+                       },
+                       {
+                           "id":  "longest_gap_cold5",
+                           "name":  "最久未開遺漏冷號 Top-5",
+                           "evalDraws":  3977,
+                           "avgHits":  0.6502,
+                           "win2Pct":  11.84,
+                           "zScore":  0.82,
+                           "pValue":  0.4113,
+                           "qValue":  0.8912,
+                           "h2":  429,
+                           "h3":  40,
+                           "h4":  2,
+                           "h5":  0,
+                           "totalPrize":  73450,
+                           "totalCost":  198850,
+                           "roiPct":  -63.06,
+                           "recentAvgHits":  0.6341,
+                           "recentWin2Pct":  11.36,
+                           "recentRoiPct":  -80.76,
+                           "nextPick":  [
+                                            1,
+                                            2,
+                                            18,
+                                            31,
+                                            33
+                                        ]
+                       }
+                   ],
+    "recent15Ledger":  [
+                           {
+                               "period":  115000303,
+                               "date":  "2026-12-16",
+                               "actual":  [
+                                              27,
+                                              30,
+                                              34,
+                                              38,
+                                              39
+                                          ],
+                               "lag1DragPick":  [
+                                                    1,
+                                                    7,
+                                                    12,
+                                                    23,
+                                                    36
+                                                ],
+                               "lag1DragHits":  0,
+                               "lag123DragPick":  [
+                                                      7,
+                                                      10,
+                                                      12,
+                                                      17,
+                                                      23
+                                                  ],
+                               "lag123DragHits":  0,
+                               "hot10Pick":  [
+                                                 9,
+                                                 14,
+                                                 30,
+                                                 32,
+                                                 39
+                                             ],
+                               "hot10Hits":  2,
+                               "coldGapPick":  [
+                                                   3,
+                                                   6,
+                                                   7,
+                                                   24,
+                                                   34
+                                               ],
+                               "coldGapHits":  1,
+                               "lag1RepeatHits":  0
+                           },
+                           {
+                               "period":  115000304,
+                               "date":  "2026-12-17",
+                               "actual":  [
+                                              6,
+                                              8,
+                                              17,
+                                              29,
+                                              33
+                                          ],
+                               "lag1DragPick":  [
+                                                    1,
+                                                    5,
+                                                    14,
+                                                    27,
+                                                    38
+                                                ],
+                               "lag1DragHits":  0,
+                               "lag123DragPick":  [
+                                                      5,
+                                                      7,
+                                                      14,
+                                                      27,
+                                                      38
+                                                  ],
+                               "lag123DragHits":  0,
+                               "hot10Pick":  [
+                                                 5,
+                                                 12,
+                                                 14,
+                                                 30,
+                                                 39
+                                             ],
+                               "hot10Hits":  0,
+                               "coldGapPick":  [
+                                                   3,
+                                                   6,
+                                                   7,
+                                                   15,
+                                                   24
+                                               ],
+                               "coldGapHits":  1,
+                               "lag1RepeatHits":  0
+                           },
+                           {
+                               "period":  115000305,
+                               "date":  "2026-12-18",
+                               "actual":  [
+                                              3,
+                                              6,
+                                              9,
+                                              16,
+                                              21
+                                          ],
+                               "lag1DragPick":  [
+                                                    4,
+                                                    7,
+                                                    12,
+                                                    17,
+                                                    27
+                                                ],
+                               "lag1DragHits":  0,
+                               "lag123DragPick":  [
+                                                      7,
+                                                      12,
+                                                      17,
+                                                      23,
+                                                      38
+                                                  ],
+                               "lag123DragHits":  0,
+                               "hot10Pick":  [
+                                                 14,
+                                                 29,
+                                                 30,
+                                                 33,
+                                                 39
+                                             ],
+                               "hot10Hits":  0,
+                               "coldGapPick":  [
+                                                   3,
+                                                   7,
+                                                   13,
+                                                   15,
+                                                   24
+                                               ],
+                               "coldGapHits":  1,
+                               "lag1RepeatHits":  1
+                           },
+                           {
+                               "period":  115000306,
+                               "date":  "2026-12-19",
+                               "actual":  [
+                                              11,
+                                              20,
+                                              28,
+                                              35,
+                                              39
+                                          ],
+                               "lag1DragPick":  [
+                                                    5,
+                                                    12,
+                                                    13,
+                                                    17,
+                                                    34
+                                                ],
+                               "lag1DragHits":  0,
+                               "lag123DragPick":  [
+                                                      1,
+                                                      5,
+                                                      12,
+                                                      17,
+                                                      34
+                                                  ],
+                               "lag123DragHits":  0,
+                               "hot10Pick":  [
+                                                 12,
+                                                 14,
+                                                 29,
+                                                 30,
+                                                 39
+                                             ],
+                               "hot10Hits":  1,
+                               "coldGapPick":  [
+                                                   7,
+                                                   13,
+                                                   15,
+                                                   24,
+                                                   35
+                                               ],
+                               "coldGapHits":  1,
+                               "lag1RepeatHits":  0
+                           },
+                           {
+                               "period":  115000307,
+                               "date":  "2026-12-21",
+                               "actual":  [
+                                              19,
+                                              20,
+                                              23,
+                                              24,
+                                              26
+                                          ],
+                               "lag1DragPick":  [
+                                                    7,
+                                                    10,
+                                                    17,
+                                                    25,
+                                                    34
+                                                ],
+                               "lag1DragHits":  0,
+                               "lag123DragPick":  [
+                                                      5,
+                                                      12,
+                                                      17,
+                                                      34,
+                                                      38
+                                                  ],
+                               "lag123DragHits":  0,
+                               "hot10Pick":  [
+                                                 11,
+                                                 12,
+                                                 29,
+                                                 30,
+                                                 39
+                                             ],
+                               "hot10Hits":  0,
+                               "coldGapPick":  [
+                                                   7,
+                                                   13,
+                                                   15,
+                                                   22,
+                                                   24
+                                               ],
+                               "coldGapHits":  1,
+                               "lag1RepeatHits":  1
+                           },
+                           {
+                               "period":  115000308,
+                               "date":  "2026-12-22",
+                               "actual":  [
+                                              6,
+                                              7,
+                                              22,
+                                              36,
+                                              38
+                                          ],
+                               "lag1DragPick":  [
+                                                    5,
+                                                    8,
+                                                    12,
+                                                    23,
+                                                    37
+                                                ],
+                               "lag1DragHits":  0,
+                               "lag123DragPick":  [
+                                                      5,
+                                                      12,
+                                                      17,
+                                                      23,
+                                                      37
+                                                  ],
+                               "lag123DragHits":  0,
+                               "hot10Pick":  [
+                                                 11,
+                                                 20,
+                                                 29,
+                                                 30,
+                                                 39
+                                             ],
+                               "hot10Hits":  0,
+                               "coldGapPick":  [
+                                                   7,
+                                                   13,
+                                                   15,
+                                                   18,
+                                                   22
+                                               ],
+                               "coldGapHits":  2,
+                               "lag1RepeatHits":  0
+                           },
+                           {
+                               "period":  115000309,
+                               "date":  "2026-12-23",
+                               "actual":  [
+                                              12,
+                                              16,
+                                              32,
+                                              36,
+                                              37
+                                          ],
+                               "lag1DragPick":  [
+                                                    5,
+                                                    8,
+                                                    17,
+                                                    23,
+                                                    27
+                                                ],
+                               "lag1DragHits":  0,
+                               "lag123DragPick":  [
+                                                      5,
+                                                      8,
+                                                      17,
+                                                      23,
+                                                      27
+                                                  ],
+                               "lag123DragHits":  0,
+                               "hot10Pick":  [
+                                                 6,
+                                                 11,
+                                                 29,
+                                                 38,
+                                                 39
+                                             ],
+                               "hot10Hits":  0,
+                               "coldGapPick":  [
+                                                   1,
+                                                   13,
+                                                   15,
+                                                   18,
+                                                   31
+                                               ],
+                               "coldGapHits":  0,
+                               "lag1RepeatHits":  1
+                           },
+                           {
+                               "period":  115000310,
+                               "date":  "2026-12-24",
+                               "actual":  [
+                                              7,
+                                              14,
+                                              15,
+                                              16,
+                                              26
+                                          ],
+                               "lag1DragPick":  [
+                                                    17,
+                                                    23,
+                                                    34,
+                                                    36,
+                                                    38
+                                                ],
+                               "lag1DragHits":  0,
+                               "lag123DragPick":  [
+                                                      1,
+                                                      17,
+                                                      23,
+                                                      27,
+                                                      38
+                                                  ],
+                               "lag123DragHits":  0,
+                               "hot10Pick":  [
+                                                 6,
+                                                 12,
+                                                 16,
+                                                 38,
+                                                 39
+                                             ],
+                               "hot10Hits":  1,
+                               "coldGapPick":  [
+                                                   1,
+                                                   13,
+                                                   15,
+                                                   18,
+                                                   31
+                                               ],
+                               "coldGapHits":  1,
+                               "lag1RepeatHits":  1
+                           },
+                           {
+                               "period":  115000311,
+                               "date":  "2026-12-25",
+                               "actual":  [
+                                              4,
+                                              6,
+                                              19,
+                                              34,
+                                              36
+                                          ],
+                               "lag1DragPick":  [
+                                                    17,
+                                                    23,
+                                                    24,
+                                                    36,
+                                                    38
+                                                ],
+                               "lag1DragHits":  1,
+                               "lag123DragPick":  [
+                                                      1,
+                                                      5,
+                                                      17,
+                                                      23,
+                                                      36
+                                                  ],
+                               "lag123DragHits":  1,
+                               "hot10Pick":  [
+                                                 6,
+                                                 11,
+                                                 16,
+                                                 38,
+                                                 39
+                                             ],
+                               "hot10Hits":  1,
+                               "coldGapPick":  [
+                                                   1,
+                                                   2,
+                                                   13,
+                                                   18,
+                                                   31
+                                               ],
+                               "coldGapHits":  0,
+                               "lag1RepeatHits":  0
+                           },
+                           {
+                               "period":  115000312,
+                               "date":  "2026-12-26",
+                               "actual":  [
+                                              7,
+                                              25,
+                                              27,
+                                              30,
+                                              34
+                                          ],
+                               "lag1DragPick":  [
+                                                    12,
+                                                    23,
+                                                    36,
+                                                    37,
+                                                    38
+                                                ],
+                               "lag1DragHits":  0,
+                               "lag123DragPick":  [
+                                                      11,
+                                                      12,
+                                                      23,
+                                                      27,
+                                                      38
+                                                  ],
+                               "lag123DragHits":  1,
+                               "hot10Pick":  [
+                                                 6,
+                                                 11,
+                                                 16,
+                                                 36,
+                                                 38
+                                             ],
+                               "hot10Hits":  0,
+                               "coldGapPick":  [
+                                                   1,
+                                                   2,
+                                                   13,
+                                                   18,
+                                                   31
+                                               ],
+                               "coldGapHits":  0,
+                               "lag1RepeatHits":  1
+                           },
+                           {
+                               "period":  115000313,
+                               "date":  "2026-12-28",
+                               "actual":  [
+                                              4,
+                                              10,
+                                              22,
+                                              24,
+                                              38
+                                          ],
+                               "lag1DragPick":  [
+                                                    1,
+                                                    4,
+                                                    14,
+                                                    23,
+                                                    27
+                                                ],
+                               "lag1DragHits":  1,
+                               "lag123DragPick":  [
+                                                      1,
+                                                      5,
+                                                      8,
+                                                      17,
+                                                      23
+                                                  ],
+                               "lag123DragHits":  0,
+                               "hot10Pick":  [
+                                                 6,
+                                                 7,
+                                                 16,
+                                                 34,
+                                                 36
+                                             ],
+                               "hot10Hits":  0,
+                               "coldGapPick":  [
+                                                   1,
+                                                   2,
+                                                   13,
+                                                   18,
+                                                   31
+                                               ],
+                               "coldGapHits":  0,
+                               "lag1RepeatHits":  0
+                           },
+                           {
+                               "period":  115000314,
+                               "date":  "2026-12-29",
+                               "actual":  [
+                                              10,
+                                              11,
+                                              14,
+                                              16,
+                                              27
+                                          ],
+                               "lag1DragPick":  [
+                                                    5,
+                                                    8,
+                                                    17,
+                                                    20,
+                                                    27
+                                                ],
+                               "lag1DragHits":  1,
+                               "lag123DragPick":  [
+                                                      5,
+                                                      8,
+                                                      11,
+                                                      17,
+                                                      27
+                                                  ],
+                               "lag123DragHits":  2,
+                               "hot10Pick":  [
+                                                 6,
+                                                 7,
+                                                 16,
+                                                 36,
+                                                 38
+                                             ],
+                               "hot10Hits":  1,
+                               "coldGapPick":  [
+                                                   1,
+                                                   2,
+                                                   13,
+                                                   18,
+                                                   31
+                                               ],
+                               "coldGapHits":  0,
+                               "lag1RepeatHits":  1
+                           },
+                           {
+                               "period":  115000315,
+                               "date":  "2026-12-30",
+                               "actual":  [
+                                              12,
+                                              17,
+                                              21,
+                                              23,
+                                              26
+                                          ],
+                               "lag1DragPick":  [
+                                                    1,
+                                                    11,
+                                                    12,
+                                                    17,
+                                                    20
+                                                ],
+                               "lag1DragHits":  2,
+                               "lag123DragPick":  [
+                                                      5,
+                                                      11,
+                                                      12,
+                                                      27,
+                                                      38
+                                                  ],
+                               "lag123DragHits":  1,
+                               "hot10Pick":  [
+                                                 6,
+                                                 7,
+                                                 16,
+                                                 27,
+                                                 36
+                                             ],
+                               "hot10Hits":  0,
+                               "coldGapPick":  [
+                                                   1,
+                                                   2,
+                                                   13,
+                                                   18,
+                                                   31
+                                               ],
+                               "coldGapHits":  0,
+                               "lag1RepeatHits":  0
+                           },
+                           {
+                               "period":  115000316,
+                               "date":  "2026-12-31",
+                               "actual":  [
+                                              13,
+                                              14,
+                                              20,
+                                              30,
+                                              36
+                                          ],
+                               "lag1DragPick":  [
+                                                    7,
+                                                    17,
+                                                    27,
+                                                    34,
+                                                    35
+                                                ],
+                               "lag1DragHits":  0,
+                               "lag123DragPick":  [
+                                                      5,
+                                                      7,
+                                                      17,
+                                                      27,
+                                                      34
+                                                  ],
+                               "lag123DragHits":  0,
+                               "hot10Pick":  [
+                                                 7,
+                                                 16,
+                                                 26,
+                                                 27,
+                                                 36
+                                             ],
+                               "hot10Hits":  1,
+                               "coldGapPick":  [
+                                                   1,
+                                                   2,
+                                                   13,
+                                                   18,
+                                                   31
+                                               ],
+                               "coldGapHits":  1,
+                               "lag1RepeatHits":  0
+                           },
+                           {
+                               "period":  116000001,
+                               "date":  "2027-01-01",
+                               "actual":  [
+                                              3,
+                                              5,
+                                              14,
+                                              19,
+                                              38
+                                          ],
+                               "lag1DragPick":  [
+                                                    1,
+                                                    4,
+                                                    8,
+                                                    12,
+                                                    27
+                                                ],
+                               "lag1DragHits":  0,
+                               "lag123DragPick":  [
+                                                      1,
+                                                      4,
+                                                      12,
+                                                      27,
+                                                      37
+                                                  ],
+                               "lag123DragHits":  0,
+                               "hot10Pick":  [
+                                                 7,
+                                                 14,
+                                                 16,
+                                                 26,
+                                                 36
+                                             ],
+                               "hot10Hits":  1,
+                               "coldGapPick":  [
+                                                   1,
+                                                   2,
+                                                   5,
+                                                   18,
+                                                   31
+                                               ],
+                               "coldGapHits":  1,
+                               "lag1RepeatHits":  1
+                           }
+                       ]
+}

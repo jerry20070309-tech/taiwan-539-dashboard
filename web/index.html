@@ -77,6 +77,63 @@
       </div>
     </section>
 
+    <!-- NEW Section: 42-Strategy 13-Year Previous-Draw Backtest Suite + Recent 20-Draw Ledger -->
+    <section class="card prev-suite-card" id="prevSuiteSection" style="display:none;">
+      <div class="section-head">
+        <div>
+          <h2 id="prevSuiteTitle">📜 前期開獎號碼 42 大規則 13 年全景回測 ＋ 最近 20 期逐期對獎明細</h2>
+          <p class="section-sub" id="prevSuiteSub">嚴格只用當期之前已開出號碼推演下一期，涵蓋跨期連莊、條件拖牌、雙星合拖、落球首尾拖、幾何鄰號/鏡像/同尾、滾動冷熱與自適應元策略</p>
+        </div>
+        <div class="badge-pill" id="prevSuiteFdrBadge">42 規則 BH-FDR：0/42 顯著</div>
+      </div>
+
+      <div class="prev-suite-controls">
+        <div class="segmented" id="prevSuiteViewSwitch">
+          <button type="button" class="seg-btn active" data-view="ranking">42 規則回測排行榜</button>
+          <button type="button" class="seg-btn" data-view="ledger">最近 20 期逐期真實對獎</button>
+        </div>
+        <div class="pill-list compact" id="prevSuiteGroupPills"></div>
+      </div>
+
+      <div id="prevSuiteRankingWrap" class="table-wrap adv-table-wrap">
+        <table class="data-table adv-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>類別</th>
+              <th>前開推演規則</th>
+              <th>均命中</th>
+              <th>2星+</th>
+              <th>z (p)</th>
+              <th>BH-FDR q</th>
+              <th>勝出年數</th>
+              <th>2/3/4/5星</th>
+              <th>ROI</th>
+              <th>下期推演 (點擊帶入)</th>
+            </tr>
+          </thead>
+          <tbody id="prevSuiteRankingBody"></tbody>
+        </table>
+      </div>
+
+      <div id="prevSuiteLedgerWrap" class="table-wrap adv-table-wrap" style="display:none;">
+        <table class="data-table adv-table">
+          <thead>
+            <tr>
+              <th>期別 / 日期</th>
+              <th>真實開獎號碼</th>
+              <th>上期雙星合拖 (中)</th>
+              <th>Lag-6 拖牌 (中)</th>
+              <th>近10期熱號 (中)</th>
+              <th>最久遺漏冷號 (中)</th>
+              <th>39規則 Hedge (中)</th>
+            </tr>
+          </thead>
+          <tbody id="prevSuiteLedgerBody"></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- NEW Section 0: 5-Subagent Parallel Ensemble Consensus -->
     <section class="card multi-agent-card" id="multiAgentSection" style="display:none;">
       <div class="section-head">
