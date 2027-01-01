@@ -65,6 +65,8 @@ public class ModelBenchmark {
     public double[] NextProbs39;
     public int[] NextTop5;
     public double[] NextTop5InclPct;
+    public double NextInclStdPct;
+    public bool IsDegenerate;
     public string NextRationale;
 }
 
@@ -557,13 +559,39 @@ public static class Advanced539Engine {
         runGbdtWindow(60, totalDraws - 1, totalDraws, totalDraws);
 
         // =====================================================================
-        // MODEL 7: Out-of-Fold Calibrated Stacking Meta-Ensemble (trained on 2024 OOF!)
+        // MODEL 7: Out-of-Fold Calibrated Stacking Meta-Ensemble (Softmax on 2024 OOF!)
         // =====================================================================
+        double[] alpha = new double[7]; // softmax logits
         double[] metaW = new double[7];
-        for (int m = 0; m < 7; m++) metaW[m] = 1.0 / 7.0;
-        // Minimize BCE Log-Loss on 2024 OOF predictions via projected gradient descent on simplex
-        for (int ep = 0; ep < 40; ep++) {
-            double[] gradW = new double[7];
+        for (int m = 0; m < 7; m++) { alpha[m] = 0.0; metaW[m] = 1.0 / 7.0; }
+
+        double oofBceInit = 0.0, oofBceFinal = 0.0;
+        {
+            // Compute initial equal-weight 2024 OOF BCE
+            int c0 = 0;
+            for (int t = idx2024Start; t < idx2025Start; t++) {
+                double[] sh0 = new double[40];
+                for (int n = 1; n <= 39; n++) for (int m = 0; m < 7; m++) sh0[n] += metaW[m] * modShares[m][t][n];
+                double[] inc0 = ShareToCappedInclusion(sh0);
+                for (int n = 1; n <= 39; n++) {
+                    double p = Math.Max(1e-6, Math.Min(1.0 - 1e-6, inc0[n]));
+                    double y = pres[t, n] ? 1.0 : 0.0;
+                    oofBceInit -= (y * Math.Log(p) + (1.0 - y) * Math.Log(1.0 - p));
+                    c0++;
+                }
+            }
+            oofBceInit /= c0;
+        }
+
+        // Softmax-parameterized gradient descent on 2024 OOF BCE with proper step size & convergence
+        for (int ep = 0; ep < 120; ep++) {
+            double maxA = alpha[0];
+            for (int m = 1; m < 7; m++) if (alpha[m] > maxA) maxA = alpha[m];
+            double zA = 0.0;
+            for (int m = 0; m < 7; m++) { metaW[m] = Math.Exp(alpha[m] - maxA); zA += metaW[m]; }
+            for (int m = 0; m < 7; m++) metaW[m] /= zA;
+
+            double[] gW = new double[7];
             int cnt24 = 0;
             for (int t = idx2024Start; t < idx2025Start; t++) {
                 for (int n = 1; n <= 39; n++) {
@@ -572,16 +600,41 @@ public static class Advanced539Engine {
                     pMix = Math.Max(1e-6, Math.Min(1.0 - 1e-6, pMix));
                     double y = pres[t, n] ? 1.0 : 0.0;
                     double dL = (pMix - y) / (pMix * (1.0 - pMix));
-                    for (int m = 0; m < 7; m++) gradW[m] += dL * (5.0 * modShares[m][t][n]);
+                    for (int m = 0; m < 7; m++) gW[m] += dL * Math.Min(0.999, 5.0 * modShares[m][t][n]);
                     cnt24++;
                 }
             }
-            double wSum = 0.0;
+            // Softmax Jacobian: dL/d(alpha_k) = w_k * (gW_k - sum_j w_j * gW_j)
+            double dotWG = 0.0;
+            for (int m = 0; m < 7; m++) { gW[m] /= cnt24; dotWG += metaW[m] * gW[m]; }
+            double lrMeta = 250.0 / (1.0 + 0.02 * ep);
             for (int m = 0; m < 7; m++) {
-                metaW[m] = Math.Max(0.02, metaW[m] - 0.02 * (gradW[m] / cnt24));
-                wSum += metaW[m];
+                double gAlpha = metaW[m] * (gW[m] - dotWG) + 1e-4 * alpha[m];
+                alpha[m] -= lrMeta * gAlpha;
+                if (alpha[m] > 4.0) alpha[m] = 4.0;
+                if (alpha[m] < -4.0) alpha[m] = -4.0;
             }
-            for (int m = 0; m < 7; m++) metaW[m] /= wSum;
+        }
+        {
+            double maxA = alpha[0];
+            for (int m = 1; m < 7; m++) if (alpha[m] > maxA) maxA = alpha[m];
+            double zA = 0.0;
+            for (int m = 0; m < 7; m++) { metaW[m] = Math.Exp(alpha[m] - maxA); zA += metaW[m]; }
+            for (int m = 0; m < 7; m++) metaW[m] /= zA;
+
+            int c1 = 0;
+            for (int t = idx2024Start; t < idx2025Start; t++) {
+                double[] sh1 = new double[40];
+                for (int n = 1; n <= 39; n++) for (int m = 0; m < 7; m++) sh1[n] += metaW[m] * modShares[m][t][n];
+                double[] inc1 = ShareToCappedInclusion(sh1);
+                for (int n = 1; n <= 39; n++) {
+                    double p = Math.Max(1e-6, Math.Min(1.0 - 1e-6, inc1[n]));
+                    double y = pres[t, n] ? 1.0 : 0.0;
+                    oofBceFinal -= (y * Math.Log(p) + (1.0 - y) * Math.Log(1.0 - p));
+                    c1++;
+                }
+            }
+            oofBceFinal /= c1;
         }
 
         // Evaluate ALL 8 Models on Strict 2-Year Out-of-Sample Blind Period (2025 + 2026 = 632 draws)
@@ -653,6 +706,19 @@ public static class Advanced539Engine {
                 for (int n = 1; n <= 39; n++) for (int k = 0; k < 7; k++) shNext[n] += metaW[k] * modShares[k][totalDraws][n];
             }
             double[] inclNext = ShareToCappedInclusion(shNext);
+            // Compute std dev (in percentage points) across all 39 balls to detect constant/uniform degeneracy
+            double meanInclPct = 0.0;
+            for (int n = 1; n <= 39; n++) meanInclPct += inclNext[n] * 100.0;
+            meanInclPct /= 39.0;
+            double varInclPct = 0.0;
+            for (int n = 1; n <= 39; n++) {
+                double d = inclNext[n] * 100.0 - meanInclPct;
+                varInclPct += d * d;
+            }
+            double stdInclPct = Math.Sqrt(varInclPct / 39.0);
+            mb.NextInclStdPct = Math.Round(stdInclPct, 4);
+            mb.IsDegenerate = (stdInclPct < 0.05);
+
             int[] top5Next = Top5Ascending(shNext);
             mb.NextProbs39 = new double[39];
             for (int i = 0; i < 39; i++) mb.NextProbs39[i] = Math.Round(shNext[i + 1], 6);
@@ -660,8 +726,11 @@ public static class Advanced539Engine {
             mb.NextTop5InclPct = new double[5];
             for (int i = 0; i < 5; i++) mb.NextTop5InclPct[i] = Math.Round(inclNext[top5Next[i]] * 100.0, 2);
             mb.NextRationale = (m == 7)
-                ? String.Format("依 2024 OOF 交叉熵校準 7 模型權重 [{0:F2},{1:F2},{2:F2},{3:F2},{4:F2},{5:F2},{6:F2}] 堆疊輸出", metaW[0], metaW[1], metaW[2], metaW[3], metaW[4], metaW[5], metaW[6])
-                : String.Format("基於 2014–2027 全 {0} 期因果特徵預測下一期 39 號條件分佈", totalDraws);
+                ? String.Format("依 2024 OOF 交叉熵採 Softmax 梯度收斂（OOF BCE {0:F5}→{1:F5}）校準權重 [{2:F3},{3:F3},{4:F3},{5:F3},{6:F3},{7:F3},{8:F3}]",
+                    oofBceInit, oofBceFinal, metaW[0], metaW[1], metaW[2], metaW[3], metaW[4], metaW[5], metaW[6])
+                : (mb.IsDegenerate
+                    ? String.Format("退化／等同均勻（39 號入選率標準差僅 {0:F4} 個百分點 < 0.05，實質為常數輸出，排除候選組與 BCE 優於基準計數）", stdInclPct)
+                    : String.Format("基於 2014–2027 全 {0} 期因果特徵預測下一期 39 號條件分佈（39 號入選率 SD = {1:F2} 個百分點）", totalDraws, stdInclPct));
             outModels.Add(mb);
         }
 
@@ -741,55 +810,52 @@ foreach ($mb in $out.Models) {
         roiPct       = [Math]::Round($mb.RoiPct, 2)
         nextTop5     = @($mb.NextTop5)
         nextTop5Incl = @($mb.NextTop5InclPct)
+        inclStdPct   = $mb.NextInclStdPct
+        isDegenerate = $mb.IsDegenerate
         rationale    = $mb.NextRationale
     }
 }
 
 $fdrSig = @($modelsJson | Where-Object { $_.qValue -lt 0.05 }).Count
 $rawSig = @($modelsJson | Where-Object { $_.pValue -lt 0.05 }).Count
-$beatBce = @($modelsJson | Where-Object { $_.bceLogLoss -lt $out.TheoBceLogLoss }).Count
+# Strictly exclude degenerate/constant models AND require strict improvement (> 1e-6 below TheoBceLogLoss)
+$beatBce = @($modelsJson | Where-Object { (-not $_.isDegenerate) -and ($_.bceLogLoss -lt ($out.TheoBceLogLoss - 1e-6)) }).Count
+$degenerateCount = @($modelsJson | Where-Object { $_.isDegenerate }).Count
 
-# Build 5 distinct candidate sets for next draw ($nextDateStr) from the top diverse model families
+# Build 5 distinct candidate sets for next draw ($nextDateStr) ONLY from NON-DEGENERATE diverse model families
 $mById = @{}
 foreach ($mj in $modelsJson) { $mById[$mj.id] = $mj }
 
-$candSets = @(
-    [pscustomobject]@{
-        setNo   = 1
-        title   = "OOF 校準 7 模型堆疊集成"
-        nums    = $mById["oof_stacking"].nextTop5
-        inclPct = $mById["oof_stacking"].nextTop5Incl
-        basis   = $mById["oof_stacking"].rationale
-    },
-    [pscustomobject]@{
-        setNo   = 2
-        title   = "雙層神經網路 MLP (14特徵)"
-        nums    = $mById["mlp_nn"].nextTop5
-        inclPct = $mById["mlp_nn"].nextTop5Incl
-        basis   = "14→16→1 雙層類神經網路（L2 正則化），於全 $totalDraws 期 14 維因果特徵訓練後輸出條件機率前 5 號"
-    },
-    [pscustomobject]@{
-        setNo   = 3
-        title   = "梯度提升決策樹樁 GBDT (35輪)"
-        nums    = $mById["gbdt_stumps"].nextTop5
-        inclPct = $mById["gbdt_stumps"].nextTop5Incl
-        basis   = "35 輪二階梯度提升樹樁模型，自動切分近中長頻率、遺漏、尾數、區間與拖牌非線性門檻"
-    },
-    [pscustomobject]@{
-        setNo   = 4
-        title   = "二階 Ising/CRF 拖牌共現能量場"
-        nums    = $mById["crf_ising"].nextTop5
-        inclPct = $mById["crf_ising"].nextTop5Incl
-        basis   = "以上期開獎（$($latestDraw.date)）與 6 期前號碼為種子計算 Lag-1/Lag-6 拖牌與同開共現對數能量前 5 號"
-    },
-    [pscustomobject]@{
-        setNo   = 5
-        title   = "動態存活風險率＋卡爾曼 EWMA"
-        nums    = $mById["kalman_hazard"].nextTop5
-        inclPct = $mById["kalman_hazard"].nextTop5Incl
-        basis   = "融合全 $totalDraws 期經驗遺漏風險率曲線 h(g) 與 30 期指數移動平均之平滑條件分佈前 5 號"
-    }
+$candPriority = @(
+    @{ id = "oof_stacking";  title = "OOF Softmax 校準堆疊集成";          basis = $mById["oof_stacking"].rationale },
+    @{ id = "nb_logodds";    title = "樸素貝氏對數勝算融合";              basis = "整合 W1–W4、星期、尾數、區間與 Lag-1/Lag-6 獨立對數勝算（39 號入選率 SD=$($mById['nb_logodds'].inclStdPct) 個百分點）" },
+    @{ id = "order_stat";    title = "精確超幾何次序統計量邊際";          basis = "依第 1～5 球精確超幾何次序先驗乘上歷史 Dirichlet 倍率彙整（SD=$($mById['order_stat'].inclStdPct) 個百分點）" },
+    @{ id = "crf_ising";     title = "二階 Ising/CRF 拖牌共現能量場";     basis = "以上期開獎（$($latestDraw.date)）與 6 期前號碼為種子計算 Lag-1/Lag-6 拖牌與同開共現對數能量（SD=$($mById['crf_ising'].inclStdPct) 個百分點）" },
+    @{ id = "kalman_hazard"; title = "動態存活風險率＋卡爾曼 EWMA";       basis = "融合全 $totalDraws 期經驗遺漏風險率曲線 h(g) 與 30 期指數移動平均之平滑條件分佈（SD=$($mById['kalman_hazard'].inclStdPct) 個百分點）" },
+    @{ id = "gbdt_stumps";   title = "梯度提升決策樹樁 GBDT (35輪)";      basis = "35 輪二階梯度提升樹樁模型非線性門檻切分（SD=$($mById['gbdt_stumps'].inclStdPct) 個百分點）" },
+    @{ id = "mlp_nn";        title = "雙層神經網路 MLP (14特徵)";         basis = "14→16→1 雙層類神經網路（SD=$($mById['mlp_nn'].inclStdPct) 個百分點）" },
+    @{ id = "ewma_bayes";    title = "多尺度 EWMA 貝氏平滑";              basis = "短中長多尺度指數移動平均貝氏平滑（SD=$($mById['ewma_bayes'].inclStdPct) 個百分點）" }
 )
+
+$candSets = @()
+$setIdx = 1
+foreach ($cp in $candPriority) {
+    if ($candSets.Count -ge 5) { break }
+    $mo = $mById[$cp.id]
+    if ($mo.isDegenerate) { continue }
+    $candSets += [pscustomobject]@{
+        setNo   = $setIdx
+        modelId = $cp.id
+        title   = $cp.title
+        nums    = $mo.nextTop5
+        inclPct = $mo.nextTop5Incl
+        basis   = $cp.basis
+    }
+    $setIdx++
+}
+
+# Exact No-Jackpot Theoretical ROI: (27.91976 - 8000000/575757) / 50 - 1 = -71.95%
+$theoNoJackpotRoi = [Math]::Round(100.0 * (((27.91976476 - (8000000.0 / 575757.0)) / 50.0) - 1.0), 2)
 
 $jsonOut = [pscustomobject]@{
     generatedAt     = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")
@@ -801,21 +867,23 @@ $jsonOut = [pscustomobject]@{
     nextWeekday     = $nextWeekday
     nextWeekLabel   = "W$nextWeekNum"
     baselines       = [pscustomobject]@{
-        theoAvgHits     = 0.6410
-        theoWin2Pct     = 11.40
-        theoRtpPct      = 55.84
-        theoRoiPct      = -44.16
-        theoBceLogLoss  = [Math]::Round($out.TheoBceLogLoss, 5)
-        theoBrierScore  = [Math]::Round($out.TheoBrier, 5)
-        mcRandomAvgHits = [Math]::Round($out.McRandomAvgHits, 4)
-        mcRandomWin2Pct = [Math]::Round($out.McRandomWin2Pct, 2)
-        mcRandomRoiPct  = [Math]::Round($out.McRandomRoiPct, 2)
+        theoAvgHits          = 0.6410
+        theoWin2Pct          = 11.40
+        theoRtpPct           = 55.84
+        theoRoiPct           = -44.16
+        theoNoJackpotRoiPct  = $theoNoJackpotRoi
+        theoBceLogLoss       = [Math]::Round($out.TheoBceLogLoss, 5)
+        theoBrierScore       = [Math]::Round($out.TheoBrier, 5)
+        mcRandomAvgHits      = [Math]::Round($out.McRandomAvgHits, 4)
+        mcRandomWin2Pct      = [Math]::Round($out.McRandomWin2Pct, 2)
+        mcRandomRoiPct       = [Math]::Round($out.McRandomRoiPct, 2)
     }
     fdrSummary      = [pscustomobject]@{
-        totalModels  = $modelsJson.Count
-        rawSig       = $rawSig
-        fdrSig       = $fdrSig
-        beatTheoBce  = $beatBce
+        totalModels     = $modelsJson.Count
+        rawSig          = $rawSig
+        fdrSig          = $fdrSig
+        beatTheoBce     = $beatBce
+        degenerateCount = $degenerateCount
     }
     models          = $modelsJson
     candidateSets   = $candSets
@@ -832,20 +900,21 @@ $sb = New-Object System.Text.StringBuilder
 [void]$sb.AppendLine('')
 [void]$sb.AppendLine("- **資料範圍**：$($allDraws[0].date) ～ $($latestDraw.date)（共 **$totalDraws 期**台灣彩券官方開獎）")
 [void]$sb.AppendLine("- **盲測區間**：2025 + 2026 連續兩年共 **$($out.EvalDraws) 期**嚴格樣本外盲測（每期 1 注 NT`$50，總成本 NT`$$([string]::Format('{0:N0}', $out.EvalDraws * 50))）")
-[void]$sb.AppendLine("- **理論均勻基準**：均中 **0.6410 球**、2 星+勝率 **11.40%**、BCE 交叉熵 **$([Math]::Round($out.TheoBceLogLoss,5))**、Brier **$([Math]::Round($out.TheoBrier,5))**、理論 ROI **-44.16%**")
-[void]$sb.AppendLine("- **2,000 次蒙地卡羅隨機選號實測均值**：均中 **$([Math]::Round($out.McRandomAvgHits,4)) 球**、2 星+勝率 **$([Math]::Round($out.McRandomWin2Pct,2))%**、平均 ROI **$([Math]::Round($out.McRandomRoiPct,2))%**")
+[void]$sb.AppendLine("- **理論均勻基準**：均中 **0.6410 球**、2 星+勝率 **11.40%**、BCE 交叉熵 **$([Math]::Round($out.TheoBceLogLoss,5))**、Brier **$([Math]::Round($out.TheoBrier,5))**、含頭獎理論 ROI **-44.16%**、**不含頭獎理論 ROI 基準 $theoNoJackpotRoi%**（632 期幾乎不可能開出頭獎，實際模型 ROI 應與 **$theoNoJackpotRoi%** 比較）")
+[void]$sb.AppendLine("- **2,000 次蒙地卡羅隨機選號實測均值**：均中 **$([Math]::Round($out.McRandomAvgHits,4)) 球**、2 星+勝率 **$([Math]::Round($out.McRandomWin2Pct,2))%**、平均 ROI **$([Math]::Round($out.McRandomRoiPct,2))%**（與不含頭獎理論基準 $theoNoJackpotRoi% 一致）")
 [void]$sb.AppendLine('')
 [void]$sb.AppendLine('## 一、8 大模型連續兩年（632 期）嚴格樣本外盲測總表')
 [void]$sb.AppendLine('')
-[void]$sb.AppendLine('| 模型名稱 | 演算法家族 | 均命中 | 2星+勝率 | z (原始 p) | BH-FDR q | BCE 損失 | Brier | 2/3/4/5星 | 總獎金 (NT$) | ROI |')
-[void]$sb.AppendLine('| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |')
+[void]$sb.AppendLine('| 模型名稱 | 演算法家族 | 均命中 | 2星+勝率 | z (原始 p) | BH-FDR q | BCE 損失 | 入選率 SD | 2/3/4/5星 | 總獎金 (NT$) | ROI | 狀態註記 |')
+[void]$sb.AppendLine('| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |')
 foreach ($mj in $modelsJson) {
-    [void]$sb.AppendLine("| **$($mj.name)** | $($mj.family) | $($mj.avgHits) | $($mj.winRate2Plus)% | $($mj.zScore) ($($mj.pValue)) | $($mj.qValue) | $($mj.bceLogLoss) | $($mj.brierScore) | $($mj.h2)/$($mj.h3)/$($mj.h4)/$($mj.h5) | $([string]::Format('{0:N0}', $mj.totalPrize)) | $($mj.roiPct)% |")
+    $note = if ($mj.isDegenerate) { "⚠️ 退化／等同均勻（排除）" } elseif ($mj.h4 -gt 0) { "含 $($mj.h4) 次 4 星（NT`$20,000），均中與隨機無異" } elseif ($mj.inclStdPct -lt 0.25) { "接近均勻常數" } else { "正常分佈" }
+    [void]$sb.AppendLine("| **$($mj.name)** | $($mj.family) | $($mj.avgHits) | $($mj.winRate2Plus)% | $($mj.zScore) ($($mj.pValue)) | $($mj.qValue) | $($mj.bceLogLoss) | $($mj.inclStdPct)% | $($mj.h2)/$($mj.h3)/$($mj.h4)/$($mj.h5) | $([string]::Format('{0:N0}', $mj.totalPrize)) | $($mj.roiPct)% | $note |")
 }
 [void]$sb.AppendLine('')
-[void]$sb.AppendLine("- **多重檢定結果（8 模型）**：未校正 p < 0.05：**$rawSig / 8**；BH-FDR（q < 0.05）：**$fdrSig / 8**；BCE 優於理論基準（< $([Math]::Round($out.TheoBceLogLoss,5))）：**$beatBce / 8**。")
+[void]$sb.AppendLine("- **多重檢定與退化檢查（8 模型）**：未校正 p < 0.05：**$rawSig / 8**；BH-FDR（q < 0.05）：**$fdrSig / 8**；退化／等同均勻（39 號入選率標準差 < 0.05 個百分點）：**$degenerateCount / 8**；排除退化模型後 BCE 嚴格優於理論基準（< $([Math]::Round($out.TheoBceLogLoss - 1e-6, 6))）：**$beatBce / 8**。")
 [void]$sb.AppendLine('')
-[void]$sb.AppendLine("## 二、下一期（$nextDateStr $nextWeekday・W$nextWeekNum）5 組不同模型家族候選號碼")
+[void]$sb.AppendLine("## 二、下一期（$nextDateStr $nextWeekday・W$nextWeekNum）5 組非退化模型家族候選號碼")
 [void]$sb.AppendLine('')
 foreach ($cs in $candSets) {
     $nStr = ($cs.nums | ForEach-Object { "${bt}$($_.ToString('00'))${bt}" }) -join "、"
@@ -860,8 +929,9 @@ $fullRep = if ([System.IO.Path]::IsPathRooted($ReportPath)) { $ReportPath } else
 [System.IO.File]::WriteAllText($fullRep, $sb.ToString(), $utf8NoBom)
 
 Write-Host "8-Model Benchmark Complete ($totalDraws draws, Eval=$($out.EvalDraws) draws)!"
-Write-Host "MC Random (2000 runs): AvgHits=$([Math]::Round($out.McRandomAvgHits,4)) | Win2+=$([Math]::Round($out.McRandomWin2Pct,2))% | TheoBCE=$([Math]::Round($out.TheoBceLogLoss,5))"
+Write-Host "MC Random (2000 runs): AvgHits=$([Math]::Round($out.McRandomAvgHits,4)) | Win2+=$([Math]::Round($out.McRandomWin2Pct,2))% | NoJackpotTheoROI=${theoNoJackpotRoi}% | TheoBCE=$([Math]::Round($out.TheoBceLogLoss,5))"
 foreach ($mj in $modelsJson) {
-    Write-Host ("  {0,-28} | Avg={1:F4} | Win2+={2:F2}% | p={3:F4} | q={4:F4} | BCE={5:F5} | ROI={6:F2}% | Next={7}" -f $mj.id, $mj.avgHits, $mj.winRate2Plus, $mj.pValue, $mj.qValue, $mj.bceLogLoss, $mj.roiPct, (($mj.nextTop5 | ForEach-Object { $_.ToString('00') }) -join ','))
+    $degTag = if ($mj.isDegenerate) { "[DEGEN]" } else { "       " }
+    Write-Host ("  {0,-20} {1} | Avg={2:F4} | Win2+={3:F2}% | p={4:F4} | q={5:F4} | BCE={6:F5} | SD={7:F4}% | ROI={8:F2}% | Next={9}" -f $mj.id, $degTag, $mj.avgHits, $mj.winRate2Plus, $mj.pValue, $mj.qValue, $mj.bceLogLoss, $mj.inclStdPct, $mj.roiPct, (($mj.nextTop5 | ForEach-Object { $_.ToString('00') }) -join ','))
 }
-Write-Host "FDR Check: rawSig=$rawSig/8 | fdrSig=$fdrSig/8 | beatTheoBCE=$beatBce/8"
+Write-Host "FDR Check: rawSig=$rawSig/8 | fdrSig=$fdrSig/8 | degenerate=$degenerateCount/8 | beatTheoBCE=$beatBce/8"

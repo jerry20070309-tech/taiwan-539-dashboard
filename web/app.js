@@ -468,10 +468,12 @@
 
     document.getElementById("advMlTitle").textContent =
       `🧠 ${adv.totalDraws.toLocaleString()} 期（${adv.dataRange}）8 大 ML／統計模型雙年度盲測 ＋ ${adv.nextDate}（${adv.nextWeekday}・${adv.nextWeekLabel}）5 組候選號碼`;
+    const noJpRoi = adv.baselines.theoNoJackpotRoiPct ?? -71.95;
     document.getElementById("advMlSub").textContent =
-      `${adv.evalPeriod} ｜ 隨機選號 2,000 次實測均值：均中 ${adv.baselines.mcRandomAvgHits} 球、2 星+勝率 ${adv.baselines.mcRandomWin2Pct}%、理論 BCE ${adv.baselines.theoBceLogLoss}`;
+      `${adv.evalPeriod} ｜ 隨機 2,000 次均中 ${adv.baselines.mcRandomAvgHits} 球、2 星+ ${adv.baselines.mcRandomWin2Pct}%、不含頭獎理論 ROI ${noJpRoi}%（實測模型 ROI 應與此基準比較）`;
     document.getElementById("advMlFdrBadge").textContent =
-      `8 模型 BH-FDR：${adv.fdrSummary.fdrSig}/${adv.fdrSummary.totalModels} 顯著 ｜ 優於理論 BCE：${adv.fdrSummary.beatTheoBce}/${adv.fdrSummary.totalModels}`;
+      `BH-FDR：${adv.fdrSummary.fdrSig}/${adv.fdrSummary.totalModels} 顯著 ｜ 優於 BCE：${adv.fdrSummary.beatTheoBce}/${adv.fdrSummary.totalModels}` +
+      (adv.fdrSummary.degenerateCount ? ` ｜ 退化排除：${adv.fdrSummary.degenerateCount}` : "");
 
     const candGrid = document.getElementById("advCandGrid");
     candGrid.innerHTML = "";
@@ -515,19 +517,20 @@
         <td>—</td>
         <td>${adv.baselines.theoBceLogLoss}</td>
         <td>基準對照</td>
-        <td>${adv.baselines.mcRandomRoiPct}%（理論 ${adv.baselines.theoRoiPct}%）</td>
+        <td>${adv.baselines.mcRandomRoiPct}%（不含頭獎 ${noJpRoi}%）</td>
         <td>均勻隨機抽樣</td>
       </tr>
     `;
     const modelRows = adv.models
       .map((m) => {
         const balls = m.nextTop5.map((n) => `<span class="ball sm">${pad2(n)}</span>`).join("");
-        const roiCls = m.roiPct >= adv.baselines.theoRoiPct ? "pos" : "neg";
+        const roiCls = m.roiPct >= noJpRoi ? "pos" : "neg";
+        const degBadge = m.isDegenerate ? ` <span class="tag warn-tag">退化／等同均勻</span>` : (m.h4 > 0 ? ` <span class="tag">含${m.h4}次4星</span>` : "");
         return `
           <tr>
             <td>
-              <div class="period-main">${m.name}</div>
-              <div class="period-sub">${m.family}</div>
+              <div class="period-main">${m.name}${degBadge}</div>
+              <div class="period-sub">${m.family}${m.inclStdPct !== undefined ? ` ・ 入選率SD ${m.inclStdPct}%` : ""}</div>
             </td>
             <td><strong>${m.avgHits}</strong></td>
             <td>${m.winRate2Plus}%</td>

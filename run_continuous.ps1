@@ -2026,7 +2026,7 @@ try {
                             $r2Obj = Get-Content (Join-Path $root "results\round2_feature_discovery.json") -Raw -Encoding UTF8 | ConvertFrom-Json
                             $bt = '`'
                             $sb = New-Object System.Text.StringBuilder
-                            [void]$sb.AppendLine("# 今彩539 自動續跑全流程研究總報告（13年 4,077期 × 3年 948期滾動盲測）")
+                            [void]$sb.AppendLine("# 今彩539 自動續跑全流程研究總報告（13年 $($allDraws.Count)期 × 3年 $($b['evalDraws'])期滾動盲測）")
                             [void]$sb.AppendLine("")
                             [void]$sb.AppendLine("- **完成時間**：$((Get-Date).ToString('yyyy-MM-dd HH:mm:ss'))")
                             [void]$sb.AppendLine("- **資料規模**：$($allDraws[0].date) ～ $($allDraws[-1].date)（共 **$($allDraws.Count) 期**官方開獎，最新期別 ${bt}$($allDraws[-1].period)${bt}）")
@@ -2037,10 +2037,10 @@ try {
                             [void]$sb.AppendLine("- **傅立葉週期頻譜掃描（39 號 × 200 頻點）**：未校正 p<0.05：**$($r2Obj.discovery.fourierRawSig)/39**；**BH-FDR（q<0.05）：$($r2Obj.discovery.fourierFdrSig)/39**（最低 q = $($r2Obj.discovery.fourierMinQ)）")
                             [void]$sb.AppendLine("- **Lag-1 ～ Lag-6 全體平均自相關**：$($r2Obj.discovery.lag1To6MeanAutocorr -join ', ')")
                             [void]$sb.AppendLine("")
-                            [void]$sb.AppendLine("## 二、Round 3 & 5：10 大模型家族 948 期樣本外盲測、95% CI 與跨年度穩定性")
+                            [void]$sb.AppendLine("## 二、Round 3 & 5：10 大模型家族 $($b['evalDraws']) 期樣本外盲測、95% CI 與跨年度穩定性")
                             [void]$sb.AppendLine("- **基準對照**：超幾何理論均中 **0.6410**、BCE **0.38296**；3,000 次蒙地卡羅隨機選號均中 **$($b['mc1TicketAvgHits'])**、2星+ **$($b['mc1TicketWin2Pct'])%**、均 ROI **$($b['mc1TicketRoiPct'])%**")
                             [void]$sb.AppendLine("")
-                            [void]$sb.AppendLine("| 模型家族 | 948期均中 (95% CI) | 2星+ | z (p) | 全域 FDR q | BCE (置換p) | 2024 / 2025 / 2026 | 2/3/4/5星 | ROI |")
+                            [void]$sb.AppendLine("| 模型家族 | $($b['evalDraws'])期均中 (95% CI) | 2星+ | z (p) | 全域 FDR q | BCE (置換p) | 2024 / 2025 / 2026 | 2/3/4/5星 | ROI |")
                             [void]$sb.AppendLine("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
                             foreach ($m in $b["models"]) {
                                 [void]$sb.AppendLine("| **$($m['name'])** | $($m['avgHits']) [$($m['ci95Lo']), $($m['ci95Hi'])] | $($m['winRate2Plus'])% | $($m['zScore']) ($($m['pValue'])) | $($m['globalQValue']) | $($m['bceLogLoss']) ($($m['bcePermP'])) | $($m['yr2024AvgHits']) / $($m['yr2025AvgHits']) / $($m['yr2026AvgHits']) | $($m['h2'])/$($m['h3'])/$($m['h4'])/$($m['h5']) | $($m['roiPct'])% |")
@@ -2049,7 +2049,8 @@ try {
                             [void]$sb.AppendLine("- **跨年度模型排名穩定性（Spearman ρ）**：2024→2025 = **$($b['spearman2024vs2025'])**；2025→2026 = **$($b['spearman2025vs2026'])**")
                             [void]$sb.AppendLine("- **全域多重檢定（14 策略）**：未校正 p<0.05：**$($b['globalRawSig'])/14**；Bonferroni：**$($b['globalBonfSig'])/14**；**BH-FDR（q<0.05）：$($b['globalFdrSig'])/14**")
                             [void]$sb.AppendLine("")
-                            [void]$sb.AppendLine("## 三、Round 4：5 注／期多注組合與旋轉矩陣回測（948 期，成本 NT\$237,000）")
+                            $portCostStr = [string]::Format('{0:N0}', ($b['evalDraws'] * 250))
+                            [void]$sb.AppendLine("## 三、Round 4：5 注／期多注組合與旋轉矩陣回測（$($b['evalDraws']) 期，成本 NT`$$portCostStr）")
                             [void]$sb.AppendLine("- **1,500 次 5 注隨機基準**：每注均中 **$($b['mc5TicketAvgHitsPerTicket'])**、單期最高均中 **$($b['mc5TicketBestHitOf5'])**、任一注中 2+ 星率 **$($b['mc5TicketAnyWin2Pct'])%**、均 ROI **$($b['mc5TicketRoiPct'])%**")
                             [void]$sb.AppendLine("")
                             [void]$sb.AppendLine("| 5 注組合策略 | 每注均中 | 單期最佳球數 | 任一注中2+星率 | 2/3/4/5星 | 總獎金 (NT\$) | ROI | 全域 FDR q |")
@@ -2065,7 +2066,7 @@ try {
                                 $pFmt = ($cs["inclPct"] | ForEach-Object { "$($_)%" }) -join ", "
                                 [void]$sb.AppendLine("### 第 $($cs['setNo']) 組｜$($cs['title'])")
                                 [void]$sb.AppendLine("- **候選號碼**：$nFmt（單球入選率：$pFmt）")
-                                [void]$sb.AppendLine("- **948 期實測**：均命中 $($cs['eval948AvgHits']) 球、BCE $($cs['eval948Bce'])")
+                                [void]$sb.AppendLine("- **$($b['evalDraws']) 期實測**：均命中 $($cs['eval948AvgHits']) 球、BCE $($cs['eval948Bce'])")
                                 [void]$sb.AppendLine("- **選號與參數依據**：$($cs['basis'])")
                                 [void]$sb.AppendLine("")
                             }

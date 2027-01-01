@@ -394,8 +394,16 @@ $sb = New-Object System.Text.StringBuilder
 [void]$sb.AppendLine("- **目前遺漏最久前 8 號**（理論均遺漏 6.8 期）：" + (($topGaps | ForEach-Object { "${bt}$($_.num.ToString('00'))${bt}(遺漏$($_.gap)期)" }) -join "、"))
 [void]$sb.AppendLine('')
 
+# Exact theoretical probability of >=1 consecutive pair: 1 - C(35,5)/C(39,5)
+function Get-Comb([int]$n, [int]$k) {
+    $res = 1.0
+    for ($i = 1; $i -le $k; $i++) { $res = $res * ($n - $k + $i) / $i }
+    return $res
+}
+$theoConsecAnyPct = [Math]::Round(100.0 * (1.0 - (Get-Comb 35 5) / (Get-Comb 39 5)), 2)
+
 [void]$sb.AppendLine('### 2. 連號分佈與高頻連號對')
-[void]$sb.AppendLine("- **至少含 1 組連號比例**：**$consecAnyPct%**（理論精確值 **43.91%**；0組 ${bt}$($consecDist[0])${bt} 期 / 1組 ${bt}$($consecDist[1])${bt} 期 / 2組 ${bt}$($consecDist[2])${bt} 期 / 3組 ${bt}$($consecDist[3])${bt} 期 / 4組 ${bt}$($consecDist[4])${bt} 期）")
+[void]$sb.AppendLine("- **至少含 1 組連號比例**：**$consecAnyPct%**（理論精確值 **1 − C(35,5)/C(39,5) = $theoConsecAnyPct%**；0組 ${bt}$($consecDist[0])${bt} 期 / 1組 ${bt}$($consecDist[1])${bt} 期 / 2組 ${bt}$($consecDist[2])${bt} 期 / 3組 ${bt}$($consecDist[3])${bt} 期 / 4組 ${bt}$($consecDist[4])${bt} 期）")
 [void]$sb.AppendLine("- **歷史最常出現連號對前 8 名**：" + (($topConsecPairs | ForEach-Object { "${bt}$($_.Key)${bt}($($_.Value)次)" }) -join "、"))
 [void]$sb.AppendLine('')
 
@@ -418,7 +426,8 @@ $sb = New-Object System.Text.StringBuilder
 [void]$sb.AppendLine('')
 [void]$sb.AppendLine('| 模型 / 基準 | 均命中球數 | 2星+勝率 | z (雙尾 p) | 2/3/4/5星 | 總獎金 (成本 NT$15,800) | ROI |')
 [void]$sb.AppendLine('| :--- | :---: | :---: | :---: | :---: | :---: | :---: |')
-[void]$sb.AppendLine("| **理論超幾何隨機基準** | 0.6410 | 11.40% | 0.00 (1.0000) | 32.8/3.1/0.09/0 | NT`$8,823 (期望) | -44.16% |")
+[void]$sb.AppendLine("| **理論超幾何隨機基準（含頭獎）** | 0.6410 | 11.40% | 0.00 (1.0000) | 32.8/3.1/0.09/0 | NT`$8,823 (期望) | -44.16% |")
+[void]$sb.AppendLine("| **理論超幾何隨機基準（不含頭獎）** | 0.6410 | 11.40% | 0.00 (1.0000) | 32.8/3.1/0.09/0 | NT`$4,432 (期望) | **-71.95%** |")
 [void]$sb.AppendLine("| **1,000 次蒙地卡羅隨機模擬均值** | $mcMeanHits | $mcMeanWin2% | — | $([Math]::Round($mcH2Sum/$mcRuns,1))/$([Math]::Round($mcH3Sum/$mcRuns,1))/$([Math]::Round($mcH4Sum/$mcRuns,2))/$([Math]::Round($mcH5Sum/$mcRuns,3)) | — | $mcMeanRoi% |")
 foreach ($ag in $agentObjs) {
     $b = $ag.blind2026
@@ -427,6 +436,8 @@ foreach ($ag in $agentObjs) {
 }
 [void]$sb.AppendLine("| **近 30 期熱號動能 (Hot30)** | $($btHot30.avgHits) | $($btHot30.win2)% | $($btHot30.z) ($($btHot30.p)) | $($btHot30.h2)/$($btHot30.h3)/$($btHot30.h4)/$($btHot30.h5) | NT`$$([string]::Format('{0:N0}', $btHot30.prize)) | $($btHot30.roi)% |")
 [void]$sb.AppendLine("| **最高遺漏冷號回補 (ColdGap)** | $($btColdGap.avgHits) | $($btColdGap.win2)% | $($btColdGap.z) ($($btColdGap.p)) | $($btColdGap.h2)/$($btColdGap.h3)/$($btColdGap.h4)/$($btColdGap.h5) | NT`$$([string]::Format('{0:N0}', $btColdGap.prize)) | $($btColdGap.roi)% |")
+[void]$sb.AppendLine('')
+[void]$sb.AppendLine("> **ROI 基準說明**：316 期幾乎不可能開出頭獎（單期機率 1/575,757），不含頭獎之理論返還金額為 NT`$14.025/注，對應**不含頭獎理論 ROI 基準為 -71.95%**（與 1,000 次蒙地卡羅隨機模擬均值 $mcMeanRoi% 一致）；實測模型 ROI 應與 **-71.95%** 比較，而非含頭獎之 -44.16%。")
 [void]$sb.AppendLine('')
 
 [void]$sb.AppendLine('---')
@@ -441,9 +452,9 @@ $cands = @(
         basis = "將 5 位獨立子代理（落球馬可夫、每月4週輪動、尾數區間、貝氏遺漏風險率、圖論拖牌網絡）之 39 號條件機率向量等權平均並採未四捨五入排序，單球入選機率依序為 " + (($set1Incl | ForEach-Object { "$($_)%" }) -join "、") + "。"
     },
     [pscustomobject]@{
-        name = "第 2 組｜落球序＋尾數＋圖論主力加權組 (30/35/35)"
+        name = "第 2 組｜預設結構配比組 (落球30%／尾數35%／圖論35%)"
         nums = $set2Nums
-        basis = "聚焦 2026 盲測平均命中相對居前的三套結構模型（落球馬可夫 30%、尾數區間 35%、圖論擴散 35%）加權彙整，單球入選機率依序為 " + (($set2Incl | ForEach-Object { "$($_)%" }) -join "、") + "。"
+        basis = "採固定預設 30/35/35 結構配比（落球馬可夫 30%、尾數區間 35%、圖論擴散 35%，非依 2026 盲測結果挑選）彙整，單球入選機率依序為 " + (($set2Incl | ForEach-Object { "$($_)%" }) -join "、") + "。"
     },
     [pscustomobject]@{
         name = "第 3 組｜近中期熱號動能組"
