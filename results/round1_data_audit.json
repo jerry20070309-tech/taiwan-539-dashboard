@@ -1,0 +1,19 @@
+{
+    "generatedAt":  "2027-01-02 00:42:05",
+    "totalDraws":  4077,
+    "added":  0,
+    "startDate":  "2014-01-01",
+    "endDate":  "2027-01-01",
+    "latestPeriod":  116000001,
+    "latestNums":  [
+                       3,
+                       5,
+                       14,
+                       19,
+                       38
+                   ],
+    "duplicates":  0,
+    "invalidRows":  0,
+    "badDateOrder":  0,
+    "status":  "PASS"
+}

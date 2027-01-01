@@ -1,0 +1,33 @@
+{
+    "generatedAt":  "2027-01-02 00:42:07",
+    "discovery":  {
+                      "nDraws":  4077,
+                      "marchenkoPasturUpper":  1.2369,
+                      "top8Eigenvalues":  [
+                                              1.197,
+                                              1.1882,
+                                              1.1648,
+                                              1.1533,
+                                              1.138,
+                                              1.1343,
+                                              1.1199,
+                                              1.1097
+                                          ],
+                      "eigenvaluesAboveMP":  0,
+                      "svdVerdict":  "NO_LATENT_FACTORS_MATCHES_RANDOM_MATRIX",
+                      "fourierFrequenciesTested":  200,
+                      "fourierRawSig":  1,
+                      "fourierFdrSig":  0,
+                      "fourierMinQ":  0.8946,
+                      "fourierTopBall":  3,
+                      "fourierTopPeriodDraws":  9.3,
+                      "lag1To6MeanAutocorr":  [
+                                                  0.00033,
+                                                  0.00326,
+                                                  -0.00258,
+                                                  0.00105,
+                                                  0.00245,
+                                                  0.00135
+                                              ]
+                  }
+}

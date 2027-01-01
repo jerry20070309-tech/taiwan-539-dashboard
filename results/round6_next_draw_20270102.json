@@ -1,0 +1,145 @@
+{
+    "generatedAt":  "2027-01-02 00:42:56",
+    "totalDraws":  4077,
+    "latestDraw":  {
+                       "period":  116000001,
+                       "date":  "2027-01-01",
+                       "year":  2027,
+                       "month":  1,
+                       "day":  1,
+                       "yearMonth":  "2027-01",
+                       "weekOfMonth":  1,
+                       "dayOfWeek":  5,
+                       "nums":  [
+                                    3,
+                                    5,
+                                    14,
+                                    19,
+                                    38
+                                ],
+                       "appearOrder":  [
+                                           38,
+                                           5,
+                                           3,
+                                           19,
+                                           14
+                                       ],
+                       "sellAmount":  38316550,
+                       "jackpotWins":  0
+                   },
+    "nextDate":  "2027-01-02",
+    "nextWeekday":  "週六",
+    "nextWeekLabel":  "W1",
+    "candidateSets":  [
+                          {
+                              "setNo":  1,
+                              "modelId":  "oof_temp_stacking",
+                              "title":  "OOF 溫度校準 8 家族元學習堆疊集成 (Meta-Stacking)",
+                              "nums":  [
+                                           12,
+                                           14,
+                                           34,
+                                           36,
+                                           37
+                                       ],
+                              "inclPct":  [
+                                              12.96,
+                                              12.94,
+                                              12.92,
+                                              12.92,
+                                              12.95
+                                          ],
+                              "eval948AvgHits":  0.6459,
+                              "eval948Bce":  0.38296,
+                              "basis":  "2023 OOF softmax weights + temp tau=0.25 (OOF BCE=0.38296)"
+                          },
+                          {
+                              "setNo":  2,
+                              "modelId":  "online_hedge_bandit",
+                              "title":  "線上指數權重賭博機 (Online Hedge Bandit)",
+                              "nums":  [
+                                           12,
+                                           14,
+                                           26,
+                                           27,
+                                           37
+                                       ],
+                              "inclPct":  [
+                                              13,
+                                              13.07,
+                                              12.96,
+                                              12.96,
+                                              12.95
+                                          ],
+                              "eval948AvgHits":  0.6533,
+                              "eval948Bce":  0.38297,
+                              "basis":  "eta=0.35, online BCE MWU; finalW=[0.19,0.18,0.15,0.18,0.02,0.06,0.19,0.02]"
+                          },
+                          {
+                              "setNo":  3,
+                              "modelId":  "mlp_ensemble",
+                              "title":  "3 種子裝袋神經網路 MLP (24→20→1)",
+                              "nums":  [
+                                           2,
+                                           6,
+                                           8,
+                                           10,
+                                           18
+                                       ],
+                              "inclPct":  [
+                                              12.89,
+                                              12.87,
+                                              12.89,
+                                              12.86,
+                                              12.89
+                                          ],
+                              "eval948AvgHits":  0.6554,
+                              "eval948Bce":  0.38296,
+                              "basis":  "3 seeds, 24-\u003e20-\u003e1 Tanh MLP, L2=0.05, 8 epochs"
+                          },
+                          {
+                              "setNo":  4,
+                              "modelId":  "gbdt_depth2",
+                              "title":  "二階深度 2 梯度提升決策樹 GBDT (40棵)",
+                              "nums":  [
+                                           11,
+                                           14,
+                                           16,
+                                           18,
+                                           26
+                                       ],
+                              "inclPct":  [
+                                              13.29,
+                                              13.28,
+                                              13.36,
+                                              13.68,
+                                              13.29
+                                          ],
+                              "eval948AvgHits":  0.6353,
+                              "eval948Bce":  0.383,
+                              "basis":  "40 depth-2 Newton GBDT trees, lr=0.04, regLambda=30"
+                          },
+                          {
+                              "setNo":  5,
+                              "modelId":  "random_forest",
+                              "title":  "裝袋隨機森林 (48棵深度3樹模型)",
+                              "nums":  [
+                                           4,
+                                           6,
+                                           26,
+                                           33,
+                                           34
+                                       ],
+                              "inclPct":  [
+                                              12.91,
+                                              12.9,
+                                              12.92,
+                                              12.95,
+                                              12.91
+                                          ],
+                              "eval948AvgHits":  0.6268,
+                              "eval948Bce":  0.38298,
+                              "basis":  "48 bagged depth-3 trees, mtry=5, Laplace leaf smooth=20"
+                          }
+                      ]
+}

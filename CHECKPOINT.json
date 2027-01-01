@@ -1,0 +1,92 @@
+{
+    "project":  "Taiwan Daily 539 Continuous Research \u0026 Backtest Engine",
+    "version":  "2.0.0",
+    "status":  "completed",
+    "createdAt":  "2027-01-02 00:38:00",
+    "updatedAt":  "2027-01-02 00:43:11",
+    "currentRound":  6,
+    "totalRounds":  6,
+    "resumeFrom":  null,
+    "retryLimit":  3,
+    "dataSummary":  {
+                        "totalDraws":  4077,
+                        "startDate":  "2014-01-01",
+                        "endDate":  "2027-01-01",
+                        "latestPeriod":  116000001
+                    },
+    "tasks":  [
+                  {
+                      "id":  "round1_data_sync_audit",
+                      "round":  1,
+                      "name":  "官方歷史開獎自動同步與資料完整性稽核",
+                      "status":  "done",
+                      "attempts":  1,
+                      "resultFile":  "results/round1_data_audit.json",
+                      "startedAt":  "2027-01-02 00:42:05",
+                      "completedAt":  "2027-01-02 00:42:05",
+                      "summary":  "共 4077 期 (2014-01-01..2027-01-01)，新增 0 期，異常 0"
+                  },
+                  {
+                      "id":  "round2_feature_spectral_discovery",
+                      "round":  2,
+                      "name":  "13年深度特徵工程、隨機矩陣 SVD 與傅立葉頻譜檢定",
+                      "status":  "done",
+                      "attempts":  1,
+                      "resultFile":  "results/round2_feature_discovery.json",
+                      "startedAt":  "2027-01-02 00:42:05",
+                      "completedAt":  "2027-01-02 00:42:07",
+                      "summary":  "SVD 超越 MP 上界 0/8 (λ1=1.197, MP=1.2369)；傅立葉 FDR 顯著 0/39"
+                  },
+                  {
+                      "id":  "round3_multi_family_walkforward_948",
+                      "round":  3,
+                      "name":  "10大模型家族 2024–2026（948期）滾動樣本外回測與超參數優化",
+                      "status":  "done",
+                      "attempts":  1,
+                      "resultFile":  "results/round3_walkforward_948.json",
+                      "startedAt":  "2027-01-02 00:42:07",
+                      "completedAt":  "2027-01-02 00:42:56",
+                      "summary":  "10家族 948期完成｜均中最高 mlp_ensemble=0.6554 (q=0.906)｜最低BCE oof_temp_stacking=0.38296"
+                  },
+                  {
+                      "id":  "round4_portfolio_wheeling_backtest",
+                      "round":  4,
+                      "name":  "多注投資組合覆蓋率與旋轉矩陣（5注/期 × 948期）回測",
+                      "status":  "done",
+                      "attempts":  1,
+                      "resultFile":  "results/round4_portfolio_backtest.json",
+                      "startedAt":  "2027-01-02 00:42:56",
+                      "completedAt":  "2027-01-02 00:42:56",
+                      "summary":  "5注/期×948期完成｜最高ROI overlap_penalized_5t=-76.13% (MC隨機 -42.32%)｜任何注中2+ 51.9%"
+                  },
+                  {
+                      "id":  "round5_statistical_rigor_stability",
+                      "round":  5,
+                      "name":  "跨年度穩定性（2024/2025/2026）、置換檢定、Bootstrap 信賴區間與全域 BH-FDR 校正",
+                      "status":  "done",
+                      "attempts":  1,
+                      "resultFile":  "results/round5_stability_audit.json",
+                      "startedAt":  "2027-01-02 00:42:56",
+                      "completedAt":  "2027-01-02 00:42:56",
+                      "summary":  "全域14策略 BH-FDR=0/14、Bonf=0/14｜跨年秩相關 ρ(24-25)=0.0424, ρ(25-26)=0.0909"
+                  },
+                  {
+                      "id":  "round6_next_draw_prediction_sync",
+                      "round":  6,
+                      "name":  "下一期（2027-01-02）5組候選號碼產出、總報告生成與儀表板同步",
+                      "status":  "done",
+                      "attempts":  1,
+                      "resultFile":  "results/round6_next_draw_20270102.json",
+                      "startedAt":  "2027-01-02 00:42:56",
+                      "completedAt":  "2027-01-02 00:42:58",
+                      "summary":  "已產出 2027-01-02 5組候選號碼、總報告 results/continuous_master_report.md 並同步儀表板"
+                  }
+              ],
+    "bestModels":  {
+                       "bestAvgHitsModel":  "mlp_ensemble",
+                       "bestAvgHits":  0.6554,
+                       "bestBceModel":  "oof_temp_stacking",
+                       "bestBce":  0.38296
+                   },
+    "lastError":  null
+}
