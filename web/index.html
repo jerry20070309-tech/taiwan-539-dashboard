@@ -45,6 +45,38 @@
       </div>
     </section>
 
+    <!-- NEW Section: 13-Year 8-Model ML/Statistical Benchmark + Next-Draw 5 Candidate Sets -->
+    <section class="card adv-ml-card" id="advMlSection" style="display:none;">
+      <div class="section-head">
+        <div>
+          <h2 id="advMlTitle">🧠 13 年全歷史 8 大 ML／統計模型雙年度盲測 ＋ 下一期 5 組候選號碼</h2>
+          <p class="section-sub" id="advMlSub">於 2014–2027 全歷史官方開獎進行 2025+2026 連續兩年嚴格樣本外盲測，並與 2,000 次隨機選號基準對照</p>
+        </div>
+        <div class="badge-pill" id="advMlFdrBadge">8 模型 BH-FDR：0/8 顯著</div>
+      </div>
+
+      <div class="adv-cand-grid" id="advCandGrid"></div>
+
+      <div class="table-wrap adv-table-wrap">
+        <table class="data-table adv-table">
+          <thead>
+            <tr>
+              <th>模型名稱（演算法家族）</th>
+              <th>均命中</th>
+              <th>2星+勝率</th>
+              <th>z (原始 p)</th>
+              <th>BH-FDR q</th>
+              <th>BCE 損失</th>
+              <th>2/3/4/5星</th>
+              <th>632 期 ROI</th>
+              <th>下一期前 5 號</th>
+            </tr>
+          </thead>
+          <tbody id="advModelTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- NEW Section 0: 5-Subagent Parallel Ensemble Consensus -->
     <section class="card multi-agent-card" id="multiAgentSection" style="display:none;">
       <div class="section-head">
@@ -77,12 +109,12 @@
       <div class="ma-agents-grid" id="maAgentsGrid"></div>
     </section>
 
-    <!-- NEW Section: Custom 5-Ball Simulator + 5-Year In-Sample Lookback + EV Calculator -->
+    <!-- NEW Section: Custom 5-Ball Simulator + Full-History In-Sample Lookback + EV Calculator -->
     <section class="card sim-card" id="simulatorSection">
       <div class="section-head">
         <div>
-          <h2>🧪 自訂 5 號選號模擬器 ・ 5 年事後回看對獎 ・ 期望值試算機</h2>
-          <p class="section-sub">自由點選 01～39 任意 5 顆號碼，即時檢視 575,757 精確結構體檢、5 年（1,571 期）歷史對獎事後回看，以及超幾何理論期望損益</p>
+          <h2>🧪 自訂 5 號選號模擬器 ・ 13 年全歷史事後回看對獎 ・ 期望值試算機</h2>
+          <p class="section-sub" id="simSubtitle">自由點選 01～39 任意 5 顆號碼，即時檢視 575,757 精確結構體檢、全歷史官方開獎事後回看，以及超幾何理論期望損益</p>
         </div>
         <div class="pill-list compact">
           <button type="button" class="pill" id="btnSimLoadEnsemble">帶入集成前 5 號</button>
@@ -107,7 +139,7 @@
         <div class="sim-panels">
           <div class="sim-box">
             <div class="sim-box-head">
-              <h3>① 5 年真實歷史對獎（事後回看）</h3>
+              <h3 id="simLookbackTitle">① 全歷史真實開獎對獎（事後回看）</h3>
               <span class="tag warn-tag">事後回看・非樣本外證據</span>
             </div>
             <div id="simLookbackBody" class="sim-box-body"></div>

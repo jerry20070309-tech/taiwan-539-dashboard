@@ -456,6 +456,94 @@
     document.getElementById("verdictBox").textContent = "📌 2026 樣本外盲測結論：" + sc.blind2026Summary;
   }
 
+  function renderAdvancedModels() {
+    const adv = state.data.advancedModels;
+    const sec = document.getElementById("advMlSection");
+    if (!sec) return;
+    if (!adv || !adv.models || adv.models.length === 0) {
+      sec.style.display = "none";
+      return;
+    }
+    sec.style.display = "block";
+
+    document.getElementById("advMlTitle").textContent =
+      `🧠 ${adv.totalDraws.toLocaleString()} 期（${adv.dataRange}）8 大 ML／統計模型雙年度盲測 ＋ ${adv.nextDate}（${adv.nextWeekday}・${adv.nextWeekLabel}）5 組候選號碼`;
+    document.getElementById("advMlSub").textContent =
+      `${adv.evalPeriod} ｜ 隨機選號 2,000 次實測均值：均中 ${adv.baselines.mcRandomAvgHits} 球、2 星+勝率 ${adv.baselines.mcRandomWin2Pct}%、理論 BCE ${adv.baselines.theoBceLogLoss}`;
+    document.getElementById("advMlFdrBadge").textContent =
+      `8 模型 BH-FDR：${adv.fdrSummary.fdrSig}/${adv.fdrSummary.totalModels} 顯著 ｜ 優於理論 BCE：${adv.fdrSummary.beatTheoBce}/${adv.fdrSummary.totalModels}`;
+
+    const candGrid = document.getElementById("advCandGrid");
+    candGrid.innerHTML = "";
+    (adv.candidateSets || []).forEach((cs) => {
+      const box = document.createElement("div");
+      box.className = "adv-cand-box";
+      const ballsHtml = cs.nums
+        .map((n, idx) => `
+          <div class="ma-ball-wrap">
+            <span class="ball emerald sm">${pad2(n)}</span>
+            <span class="ma-ball-meta">${(cs.inclPct?.[idx] ?? 12.82).toFixed(1)}%</span>
+          </div>
+        `)
+        .join("");
+      box.innerHTML = `
+        <div class="adv-cand-head">
+          <span class="tag week-tag">第 ${cs.setNo} 組</span>
+          <button type="button" class="pill adv-load-btn">帶入模擬器體檢</button>
+        </div>
+        <div class="adv-cand-title">${cs.title}</div>
+        <div class="balls-row">${ballsHtml}</div>
+        <div class="adv-cand-basis">${cs.basis}</div>
+      `;
+      box.querySelector(".adv-load-btn").onclick = () => {
+        state.simPicks = [...cs.nums].sort((a, b) => a - b);
+        renderSimulatorGrid();
+        renderSimulatorResults();
+        document.getElementById("simulatorSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        showToast(`✅ 已帶入第 ${cs.setNo} 組（${cs.title}）：${cs.nums.map(pad2).join(" ")}`);
+      };
+      candGrid.appendChild(box);
+    });
+
+    const tbody = document.getElementById("advModelTableBody");
+    const theoRow = `
+      <tr class="adv-baseline-row">
+        <td><strong>📏 隨機選號基準（2,000 次蒙地卡羅 / 超幾何理論）</strong></td>
+        <td><strong>${adv.baselines.mcRandomAvgHits}</strong> / ${adv.baselines.theoAvgHits}</td>
+        <td><strong>${adv.baselines.mcRandomWin2Pct}%</strong> / ${adv.baselines.theoWin2Pct}%</td>
+        <td>0.00 (1.0000)</td>
+        <td>—</td>
+        <td>${adv.baselines.theoBceLogLoss}</td>
+        <td>基準對照</td>
+        <td>${adv.baselines.mcRandomRoiPct}%（理論 ${adv.baselines.theoRoiPct}%）</td>
+        <td>均勻隨機抽樣</td>
+      </tr>
+    `;
+    const modelRows = adv.models
+      .map((m) => {
+        const balls = m.nextTop5.map((n) => `<span class="ball sm">${pad2(n)}</span>`).join("");
+        const roiCls = m.roiPct >= adv.baselines.theoRoiPct ? "pos" : "neg";
+        return `
+          <tr>
+            <td>
+              <div class="period-main">${m.name}</div>
+              <div class="period-sub">${m.family}</div>
+            </td>
+            <td><strong>${m.avgHits}</strong></td>
+            <td>${m.winRate2Plus}%</td>
+            <td>${m.zScore} (${m.pValue})</td>
+            <td>${m.qValue}</td>
+            <td>${m.bceLogLoss}</td>
+            <td>${m.h2}/${m.h3}/${m.h4}/${m.h5}</td>
+            <td class="${roiCls}">${m.roiPct}%</td>
+            <td><div class="balls-row">${balls}</div></td>
+          </tr>
+        `;
+      })
+      .join("");
+    tbody.innerHTML = theoRow + modelRows;
+  }
+
   function renderMultiAgent() {
     const ma = state.data.multiAgent;
     const sec = document.getElementById("multiAgentSection");
@@ -664,7 +752,7 @@
     // Show Pre-Test Gate summary
     const cg = state.data?.comboGate;
     if (cg && gateNote) {
-      gateNote.innerHTML = `<strong>🔬 575,757 精確組合結構前置檢定（2022–2025 共 ${cg.trainDraws} 期）：</strong>${cg.summary}`;
+      gateNote.innerHTML = `<strong>🔬 575,757 精確組合結構前置檢定（2014–2025 共 ${cg.trainDraws} 期）：</strong>${cg.summary}`;
     }
 
     // Render EV Calculator regardless of whether 5 balls are picked (pure hypergeometric theory)
@@ -704,8 +792,8 @@
     `;
 
     if (state.simPicks.length < 5) {
-      structBox.innerHTML = `<span class="tag">還差 ${5 - state.simPicks.length} 顆即可進行結構體檢與 5 年歷史對獎</span>`;
-      lookBody.innerHTML = `<div class="section-sub">請選滿 5 顆號碼，系統將立即比對 2022–2026 共 ${state.data.totalDraws} 期真實官方開獎。</div>`;
+      structBox.innerHTML = `<span class="tag">還差 ${5 - state.simPicks.length} 顆即可進行結構體檢與全歷史對獎</span>`;
+      lookBody.innerHTML = `<div class="section-sub">請選滿 5 顆號碼，系統將立即比對全歷史共 ${state.data.totalDraws.toLocaleString()} 期真實官方開獎。</div>`;
       return;
     }
 
@@ -777,13 +865,14 @@
           <div class="sim-kv-val ${histRoi >= 0 ? "pos" : "neg"}">NT$${totalPrize.toLocaleString()} (${histRoi >= 0 ? "+" : ""}${histRoi.toFixed(1)}%)</div>
         </div>
       </div>
-      <div class="section-sub">歷史最高星等（3星以上）：${bestHit >= 3 ? `${bestHit} 星 @ ${bestDate}` : "近 5 年尚未中過 3 星以上"}</div>
+      <div class="section-sub">歷史最高星等（3星以上）：${bestHit >= 3 ? `${bestHit} 星 @ ${bestDate}` : "全歷史期間尚未中過 3 星以上"}</div>
       ${ensLine}
     `;
   }
 
   function renderAll() {
     renderHeader();
+    renderAdvancedModels();
     renderMultiAgent();
     renderControls();
     renderNextWeekCards();

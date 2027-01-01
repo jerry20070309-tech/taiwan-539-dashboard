@@ -67,7 +67,7 @@ try {
             Write-Host "Fast sync complete. Added $newCount new draws (Total: $($sorted.Count))."
         } else {
             $endYm = $now.AddMonths(1).ToString("yyyy-MM")
-            & powershell -ExecutionPolicy Bypass -File ".agents/skills/lottery-539-verifier/scripts/fetch_539.ps1" -StartMonth "2022-01" -EndMonth $endYm
+            & powershell -ExecutionPolicy Bypass -File ".agents/skills/lottery-539-verifier/scripts/fetch_539.ps1" -StartMonth "2014-01" -EndMonth $endYm
         }
     }
 
@@ -96,6 +96,12 @@ try {
         }
         if (Test-Path "scripts/merge_agents_ensemble.ps1") {
             & powershell -ExecutionPolicy Bypass -File "scripts/merge_agents_ensemble.ps1" | Out-Null
+        }
+    }
+
+    if ((-not $Fast) -or (-not (Test-Path "data/advanced_models.json")) -or ($newCount -gt 0)) {
+        if (Test-Path "scripts/advanced_models_539.ps1") {
+            & powershell -ExecutionPolicy Bypass -File "scripts/advanced_models_539.ps1" | Out-Null
         }
     }
 

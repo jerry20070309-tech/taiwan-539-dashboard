@@ -505,6 +505,17 @@ if (Test-Path $ensPath) {
     }
 }
 
+# --- Optional 13-Year 8-Model Advanced ML/Statistical Benchmark ---
+$advancedModelsObj = $null
+$advPath = "data/advanced_models.json"
+if (Test-Path $advPath) {
+    try {
+        $advancedModelsObj = Get-Content -Path $advPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    } catch {
+        Write-Warning "Could not load advanced models JSON: $($_.Exception.Message)"
+    }
+}
+
 $payload = [pscustomobject]@{
     generatedAt    = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")
     totalDraws     = $totalDraws
@@ -525,6 +536,7 @@ $payload = [pscustomobject]@{
     scorecard      = $scorecard
     comboGate      = $comboGateObj
     multiAgent     = $multiAgentObj
+    advancedModels = $advancedModelsObj
     historyCompact = $historyCompact.ToArray()
 }
 
