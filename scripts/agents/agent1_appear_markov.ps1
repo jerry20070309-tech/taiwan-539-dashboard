@@ -526,31 +526,33 @@ $totalPrize = 0L
 $sumTrueProb = 0.0
 
 for ($drawIdx = $idx2026Start; $drawIdx -lt $totalDraws; $drawIdx++) {
-    $probs39 = Predict-NextProbsFromHistory $blindState $drawIdx $bestCand.ACross $bestCand.APos $bestCand.AWithin
-    $topObj = Get-Top5Ascending $probs39
-    $topBalls = $topObj.Balls
+    if ($yearArr[$drawIdx] -eq 2026) {
+        $probs39 = Predict-NextProbsFromHistory $blindState $drawIdx $bestCand.ACross $bestCand.APos $bestCand.AWithin
+        $topObj = Get-Top5Ascending $probs39
+        $topBalls = $topObj.Balls
 
-    $hitCnt = 0
-    $drawTrueProbSum = 0.0
-    for ($posIdx = 0; $posIdx -lt 5; $posIdx++) {
-        $trueBall = $appearMat[$drawIdx, $posIdx]
-        $drawTrueProbSum += $probs39[$trueBall - 1]
-        if ($topBalls -contains $trueBall) { $hitCnt++ }
+        $hitCnt = 0
+        $drawTrueProbSum = 0.0
+        for ($posIdx = 0; $posIdx -lt 5; $posIdx++) {
+            $trueBall = $appearMat[$drawIdx, $posIdx]
+            $drawTrueProbSum += $probs39[$trueBall - 1]
+            if ($topBalls -contains $trueBall) { $hitCnt++ }
+        }
+
+        $blindDraws++
+        $blindTotalHits += $hitCnt
+        $sumTrueProb += ($drawTrueProbSum / 5.0)
+
+        switch ($hitCnt) {
+            2 { $hits2++ }
+            3 { $hits3++ }
+            4 { $hits4++ }
+            5 { $hits5++ }
+        }
+        $totalPrize += (Get-Prize $hitCnt)
     }
 
-    $blindDraws++
-    $blindTotalHits += $hitCnt
-    $sumTrueProb += ($drawTrueProbSum / 5.0)
-
-    switch ($hitCnt) {
-        2 { $hits2++ }
-        3 { $hits3++ }
-        4 { $hits4++ }
-        5 { $hits5++ }
-    }
-    $totalPrize += (Get-Prize $hitCnt)
-
-    # Causal update AFTER scoring drawIdx (never uses future draws)
+    # Causal update AFTER scoring drawIdx (never uses future draws; includes 2027+ draws for production forecast)
     Add-DrawToMarkovState $blindState $drawIdx 0
 }
 
@@ -631,14 +633,24 @@ for ($histOffset = 0; $histOffset -lt 3; $histOffset++) {
     $posDistBuf[$histOffset] = $posArrs
 }
 
-$nextSchedule = @(
-    [PSCustomObject]@{ Date = "2027-01-01"; Weekday = "週五"; WeekLabel = "W1"; Step = 1 },
-    [PSCustomObject]@{ Date = "2027-01-02"; Weekday = "週六"; WeekLabel = "W1"; Step = 2 },
-    [PSCustomObject]@{ Date = "2027-01-04"; Weekday = "週一"; WeekLabel = "W1"; Step = 3 },
-    [PSCustomObject]@{ Date = "2027-01-05"; Weekday = "週二"; WeekLabel = "W1"; Step = 4 },
-    [PSCustomObject]@{ Date = "2027-01-06"; Weekday = "週三"; WeekLabel = "W1"; Step = 5 },
-    [PSCustomObject]@{ Date = "2027-01-07"; Weekday = "週四"; WeekLabel = "W1"; Step = 6 }
-)
+$dowNamesDyn = @("週日", "週一", "週二", "週三", "週四", "週五", "週六")
+$latestDrawDt = [datetime]::ParseExact($allDraws[$totalDraws - 1].date, "yyyy-MM-dd", $null)
+$nextSchedule = @()
+$probeDt = $latestDrawDt.AddDays(1)
+$stepNum = 1
+while ($nextSchedule.Count -lt 6) {
+    if ($probeDt.DayOfWeek -ne [DayOfWeek]::Sunday) {
+        $wNum = if ($probeDt.Day -le 7) { 1 } elseif ($probeDt.Day -le 14) { 2 } elseif ($probeDt.Day -le 21) { 3 } else { 4 }
+        $nextSchedule += [PSCustomObject]@{
+            Date      = $probeDt.ToString("yyyy-MM-dd")
+            Weekday   = $dowNamesDyn[[int]$probeDt.DayOfWeek]
+            WeekLabel = "W$wNum"
+            Step      = $stepNum
+        }
+        $stepNum++
+    }
+    $probeDt = $probeDt.AddDays(1)
+}
 
 $last1Str = (($appearMat[($totalDraws - 1), 0]), ($appearMat[($totalDraws - 1), 1]), ($appearMat[($totalDraws - 1), 2]), ($appearMat[($totalDraws - 1), 3]), ($appearMat[($totalDraws - 1), 4])) -join ","
 $last2Str = (($appearMat[($totalDraws - 2), 0]), ($appearMat[($totalDraws - 2), 1]), ($appearMat[($totalDraws - 2), 2]), ($appearMat[($totalDraws - 2), 3]), ($appearMat[($totalDraws - 2), 4])) -join ","

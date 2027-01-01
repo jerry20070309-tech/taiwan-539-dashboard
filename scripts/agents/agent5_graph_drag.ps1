@@ -503,14 +503,21 @@ Write-Host ("Avg Predicted Prob on Actual 5 Winning Balls: {0:F4}% (Uniform Theo
 # ==============================================================================
 $prodGraph = Build-ThreeLayerGraph $allDraws 0 ($totalDraws - 1)
 
-$schedule = @(
-    [pscustomobject]@{ date = "2027-01-01"; weekday = "週五"; weekLabel = "W1" },
-    [pscustomobject]@{ date = "2027-01-02"; weekday = "週六"; weekLabel = "W1" },
-    [pscustomobject]@{ date = "2027-01-04"; weekday = "週一"; weekLabel = "W1" },
-    [pscustomobject]@{ date = "2027-01-05"; weekday = "週二"; weekLabel = "W1" },
-    [pscustomobject]@{ date = "2027-01-06"; weekday = "週三"; weekLabel = "W1" },
-    [pscustomobject]@{ date = "2027-01-07"; weekday = "週四"; weekLabel = "W1" }
-)
+$dowNamesDyn = @("週日", "週一", "週二", "週三", "週四", "週五", "週六")
+$latestDrawDt = [datetime]::ParseExact($allDraws[$totalDraws - 1].date, "yyyy-MM-dd", $null)
+$schedule = @()
+$probeDt = $latestDrawDt.AddDays(1)
+while ($schedule.Count -lt 6) {
+    if ($probeDt.DayOfWeek -ne [DayOfWeek]::Sunday) {
+        $wNum = if ($probeDt.Day -le 7) { 1 } elseif ($probeDt.Day -le 14) { 2 } elseif ($probeDt.Day -le 21) { 3 } else { 4 }
+        $schedule += [pscustomobject]@{
+            date      = $probeDt.ToString("yyyy-MM-dd")
+            weekday   = $dowNamesDyn[[int]$probeDt.DayOfWeek]
+            weekLabel = "W$wNum"
+        }
+    }
+    $probeDt = $probeDt.AddDays(1)
+}
 
 # Seed history buffer: exact draws from end of 2026 + sequentially predicted soft seed distributions
 $seedHistory = New-Object System.Collections.Generic.List[object]

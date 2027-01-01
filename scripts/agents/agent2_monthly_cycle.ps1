@@ -492,36 +492,54 @@ for ($bk = 0; $bk -lt 3; $bk++) {
     Write-Host ("Prev-Month W4->W1 Bucket {0}: hitRate={1:F3}% (n_opp={2:F0}, theo=12.821%)" -f $bk, $cRatePct, $w4CarryOpp[$bk])
 }
 
-# --- Transition into 2027-01 W1 & Forecast Next 6 Draws ---
-# 2026-12 has just completed (latest draw = 2026-12-31, W4). Freeze 2026-12 W4 as prevMonthW4Freq!
-$dec2026W4Freq = New-Object 'int[]' 40
-$dec2026W4Count = $activeMonthWeekDraws[4]
-for ($bNum = 1; $bNum -le 39; $bNum++) {
-    $dec2026W4Freq[$bNum] = $activeMonthWeekFreq[4, $bNum]
+# --- Dynamically Forecast Next 6 Non-Sunday Draws After Latest Real Draw ---
+$dowNamesDyn = @("週日", "週一", "週二", "週三", "週四", "週五", "週六")
+$latestDrawDt = [datetime]::ParseExact($allDraws[$totalDraws - 1].date, "yyyy-MM-dd", $null)
+$nextWeekSchedule = @()
+$probeDt = $latestDrawDt.AddDays(1)
+while ($nextWeekSchedule.Count -lt 6) {
+    if ($probeDt.DayOfWeek -ne [DayOfWeek]::Sunday) {
+        $wNum = if ($probeDt.Day -le 7) { 1 } elseif ($probeDt.Day -le 14) { 2 } elseif ($probeDt.Day -le 21) { 3 } else { 4 }
+        $nextWeekSchedule += @{
+            date      = $probeDt.ToString("yyyy-MM-dd")
+            yearMonth = $probeDt.ToString("yyyy-MM")
+            weekday   = $dowNamesDyn[[int]$probeDt.DayOfWeek]
+            weekLabel = "W$wNum"
+            weekNum   = $wNum
+            monthNum  = $probeDt.Month
+        }
+    }
+    $probeDt = $probeDt.AddDays(1)
 }
-$emptyIntra = New-Object 'int[]' 40
 
-# Markov Month-to-Date state probabilities for 2027-01 (start of month: all balls 100% unseen)
+# Initialize prevW4 and MTD state cleanly depending on whether next draw starts a new month or continues activeYm
+$firstTargetYm = $nextWeekSchedule[0].yearMonth
+$dec2026W4Freq = New-Object 'int[]' 40
 $qMtd0 = New-Object 'double[]' 40
 $qMtd1 = New-Object 'double[]' 40
 $qMtd2 = New-Object 'double[]' 40
-for ($bNum = 1; $bNum -le 39; $bNum++) {
-    $qMtd0[$bNum] = 1.0
-    $qMtd1[$bNum] = 0.0
-    $qMtd2[$bNum] = 0.0
-}
 
-$nextWeekSchedule = @(
-    @{ date = "2027-01-01"; weekday = "週五"; weekLabel = "W1"; weekNum = 1; monthNum = 1 },
-    @{ date = "2027-01-02"; weekday = "週六"; weekLabel = "W1"; weekNum = 1; monthNum = 1 },
-    @{ date = "2027-01-04"; weekday = "週一"; weekLabel = "W1"; weekNum = 1; monthNum = 1 },
-    @{ date = "2027-01-05"; weekday = "週二"; weekLabel = "W1"; weekNum = 1; monthNum = 1 },
-    @{ date = "2027-01-06"; weekday = "週三"; weekLabel = "W1"; weekNum = 1; monthNum = 1 },
-    @{ date = "2027-01-07"; weekday = "週四"; weekLabel = "W1"; weekNum = 1; monthNum = 1 }
-)
+if ($firstTargetYm -ne $activeYm) {
+    $dec2026W4Count = $activeMonthWeekDraws[4]
+    for ($bNum = 1; $bNum -le 39; $bNum++) {
+        $dec2026W4Freq[$bNum] = $activeMonthWeekFreq[4, $bNum]
+        $qMtd0[$bNum] = 1.0; $qMtd1[$bNum] = 0.0; $qMtd2[$bNum] = 0.0
+    }
+} else {
+    $dec2026W4Count = 0
+    for ($bNum = 1; $bNum -le 39; $bNum++) {
+        $dec2026W4Freq[$bNum] = $prevMonthW4Freq[$bNum]
+        if ($prevMonthW4Freq[$bNum] -gt 0) { $dec2026W4Count++ }
+        $mc = $activeMonthMtd[$bNum]
+        if ($mc -le 0) { $qMtd0[$bNum] = 1.0; $qMtd1[$bNum] = 0.0; $qMtd2[$bNum] = 0.0 }
+        elseif ($mc -eq 1) { $qMtd0[$bNum] = 0.0; $qMtd1[$bNum] = 1.0; $qMtd2[$bNum] = 0.0 }
+        else { $qMtd0[$bNum] = 0.0; $qMtd1[$bNum] = 0.0; $qMtd2[$bNum] = 1.0 }
+    }
+}
+$emptyIntra = New-Object 'int[]' 40
 
 $nextWeekResults = @()
-Write-Host "`n=== Next Week 6-Draw Forecast (2027-01 W1, prev W4 = 2026-12 [$dec2026W4Count draws]) ==="
+Write-Host "`n=== Next Week 6-Draw Forecast ($($nextWeekSchedule[0].date) .. $($nextWeekSchedule[5].date)) ==="
 
 for ($dayIdx = 0; $dayIdx -lt $nextWeekSchedule.Count; $dayIdx++) {
     $sched = $nextWeekSchedule[$dayIdx]

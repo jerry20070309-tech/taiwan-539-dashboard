@@ -362,14 +362,21 @@ $ewma10Fwd = $ewma10Causal.Clone()
 $ewma30Fwd = $ewma30Causal.Clone()
 $ewma90Fwd = $ewma90Causal.Clone()
 
-$targetDates = @(
-    @{ date = "2027-01-01"; weekday = "週五"; weekLabel = "W1" },
-    @{ date = "2027-01-02"; weekday = "週六"; weekLabel = "W1" },
-    @{ date = "2027-01-04"; weekday = "週一"; weekLabel = "W1" },
-    @{ date = "2027-01-05"; weekday = "週二"; weekLabel = "W1" },
-    @{ date = "2027-01-06"; weekday = "週三"; weekLabel = "W1" },
-    @{ date = "2027-01-07"; weekday = "週四"; weekLabel = "W1" }
-)
+$dowNamesDyn = @("週日", "週一", "週二", "週三", "週四", "週五", "週六")
+$latestDrawDt = [datetime]::ParseExact($allDraws[$totalDraws - 1].date, "yyyy-MM-dd", $null)
+$targetDates = @()
+$probeDt = $latestDrawDt.AddDays(1)
+while ($targetDates.Count -lt 6) {
+    if ($probeDt.DayOfWeek -ne [DayOfWeek]::Sunday) {
+        $wNum = if ($probeDt.Day -le 7) { 1 } elseif ($probeDt.Day -le 14) { 2 } elseif ($probeDt.Day -le 21) { 3 } else { 4 }
+        $targetDates += @{
+            date      = $probeDt.ToString("yyyy-MM-dd")
+            weekday   = $dowNamesDyn[[int]$probeDt.DayOfWeek]
+            weekLabel = "W$wNum"
+        }
+    }
+    $probeDt = $probeDt.AddDays(1)
+}
 
 $nextWeekList = New-Object System.Collections.Generic.List[object]
 

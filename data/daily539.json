@@ -40844,5 +40844,31 @@
                         ],
         "sellAmount":  41642150,
         "jackpotWins":  1
+    },
+    {
+        "period":  116000001,
+        "date":  "2027-01-01",
+        "year":  2027,
+        "month":  1,
+        "day":  1,
+        "yearMonth":  "2027-01",
+        "weekOfMonth":  1,
+        "dayOfWeek":  5,
+        "nums":  [
+                     3,
+                     5,
+                     14,
+                     19,
+                     38
+                 ],
+        "appearOrder":  [
+                            38,
+                            5,
+                            3,
+                            19,
+                            14
+                        ],
+        "sellAmount":  38316550,
+        "jackpotWins":  0
     }
 ]

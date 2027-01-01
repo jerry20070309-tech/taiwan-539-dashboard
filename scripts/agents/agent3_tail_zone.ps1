@@ -455,15 +455,22 @@ $pL6Trans  = Get-ChiSqPValue $l6ChiSq 81
 Write-Host ("Diagnostics (N={0}): TailUnif chi2={1:F2} (df=9, p={2:F4}) | TailLag1 chi2={3:F2} (df=81, p={4:F4}) | TailLag6 chi2={5:F2} (df=81, p={6:F4})" -f `
     $totalDraws, $tailChiSq, $pTailUnif, $l1ChiSq, $pL1Trans, $l6ChiSq, $pL6Trans)
 
-# --- Forecast Next Week 6 Draws (2027-01-01 to 2027-01-07, skipping Sunday 2027-01-03) ---
-$nextWeekSpec = @(
-    @{ date = "2027-01-01"; weekday = "週五"; weekLabel = "W1" },
-    @{ date = "2027-01-02"; weekday = "週六"; weekLabel = "W1" },
-    @{ date = "2027-01-04"; weekday = "週一"; weekLabel = "W1" },
-    @{ date = "2027-01-05"; weekday = "週二"; weekLabel = "W1" },
-    @{ date = "2027-01-06"; weekday = "週三"; weekLabel = "W1" },
-    @{ date = "2027-01-07"; weekday = "週四"; weekLabel = "W1" }
-)
+# --- Dynamically Forecast Next Week 6 Draws After Latest Real Draw ---
+$dowNamesDyn = @("週日", "週一", "週二", "週三", "週四", "週五", "週六")
+$latestDrawDt = [datetime]::ParseExact($allDraws[$totalDraws - 1].date, "yyyy-MM-dd", $null)
+$nextWeekSpec = @()
+$probeDt = $latestDrawDt.AddDays(1)
+while ($nextWeekSpec.Count -lt 6) {
+    if ($probeDt.DayOfWeek -ne [DayOfWeek]::Sunday) {
+        $wNum = if ($probeDt.Day -le 7) { 1 } elseif ($probeDt.Day -le 14) { 2 } elseif ($probeDt.Day -le 21) { 3 } else { 4 }
+        $nextWeekSpec += @{
+            date      = $probeDt.ToString("yyyy-MM-dd")
+            weekday   = $dowNamesDyn[[int]$probeDt.DayOfWeek]
+            weekLabel = "W$wNum"
+        }
+    }
+    $probeDt = $probeDt.AddDays(1)
+}
 
 # Maintain a rolling 5-draw structural window (starts with last 5 real draws; rolls forward with expected draw stats)
 $windowQueue = New-Object System.Collections.ArrayList
