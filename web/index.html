@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>今彩539｜下一週逐球條件機率推估與統計驗證儀表板</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">539</div>
+        <div>
+          <h1>今彩539 逐球條件機率研究儀表板</h1>
+          <p class="subtitle">台灣彩券官方資料自動同步 ・ 5 球逐顆條件算式 ・ 下一週 6 期動態推估</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="sync-meta">
+          <span class="dot-live"></span>
+          <div>
+            <div class="sync-label" id="syncTimeLabel">資料同步中...</div>
+            <div class="sync-sub" id="latestDrawSummary">載入最新期數...</div>
+          </div>
+        </div>
+        <button id="btnSyncNow" class="btn-sync" type="button">
+          <span class="spin-icon" id="syncIcon">↻</span>
+          <span id="syncBtnText">立即同步更新</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Scientific Disclosure Banner (AGENTS.md compliant) -->
+    <section class="disclosure-banner">
+      <div class="disclosure-icon">⚖️</div>
+      <div class="disclosure-text">
+        <strong>科學驗證與風險揭露：</strong>
+        <span id="disclosureSummary">本網站以台灣彩券官方歷史開獎資料計算「5 球逐顆條件機率」與「5 大子代理多模型集成推估」，僅供機率模型與量化回測研究使用，不構成投注建議。今彩539每注 NT$50，理論返還率約 55.84%（ROI -44.16%）。</span>
+      </div>
+    </section>
+
+    <!-- NEW Section 0: 5-Subagent Parallel Ensemble Consensus -->
+    <section class="card multi-agent-card" id="multiAgentSection" style="display:none;">
+      <div class="section-head">
+        <div>
+          <h2>🤖 5 大專屬 AI 子代理平行推算 ＋ 集成共識（Ensemble）</h2>
+          <p class="section-sub" id="maSubtitle">5 套獨立數學模型（落球馬可夫、每月4週輪動、尾數區間、遺漏風險率、圖論拖牌網絡）平行計算並彙整共識</p>
+        </div>
+        <div class="badge-pill" id="maFdrBadge">5 代理 BH-FDR 校正：0/5 顯著</div>
+      </div>
+
+      <div class="pill-list" id="maDayTabs"></div>
+
+      <!-- Interactive Multi-Agent Weight Mixer -->
+      <div class="mixer-panel" id="maMixerPanel">
+        <div class="mixer-top">
+          <div class="segmented" id="poolModeSwitch">
+            <button type="button" class="seg-btn active" data-pool="linear">線性加權池 (Linear)</button>
+            <button type="button" class="seg-btn" data-pool="geometric">對數幾何池 (Log-Pool)</button>
+          </div>
+          <div class="pill-list compact" id="maPresetButtons"></div>
+        </div>
+        <div class="sliders-grid" id="maSlidersGrid"></div>
+        <div class="mixer-warning">
+          ⚠️ <strong>研究警語：</strong>調整權重僅為歷史條件機率分佈之重新加權，不代表提升真實預測力；若依回測結果挑選權重組合，須納入多重檢定校正。
+        </div>
+      </div>
+
+      <div class="ma-hero" id="maHero"></div>
+
+      <div class="ma-agents-grid" id="maAgentsGrid"></div>
+    </section>
+
+    <!-- NEW Section: Custom 5-Ball Simulator + 5-Year In-Sample Lookback + EV Calculator -->
+    <section class="card sim-card" id="simulatorSection">
+      <div class="section-head">
+        <div>
+          <h2>🧪 自訂 5 號選號模擬器 ・ 5 年事後回看對獎 ・ 期望值試算機</h2>
+          <p class="section-sub">自由點選 01～39 任意 5 顆號碼，即時檢視 575,757 精確結構體檢、5 年（1,571 期）歷史對獎事後回看，以及超幾何理論期望損益</p>
+        </div>
+        <div class="pill-list compact">
+          <button type="button" class="pill" id="btnSimLoadEnsemble">帶入集成前 5 號</button>
+          <button type="button" class="pill" id="btnSimLoadA">帶入算式 A</button>
+          <button type="button" class="pill" id="btnSimLoadB">帶入算式 B</button>
+          <button type="button" class="pill" id="btnSimRandom">隨機選 5 號</button>
+          <button type="button" class="pill" id="btnSimClear">清除</button>
+        </div>
+      </div>
+
+      <div class="sim-picker-grid" id="simPickerGrid"></div>
+
+      <div class="sim-results" id="simResults">
+        <div class="sim-selected-bar">
+          <div class="sim-sel-left">
+            <span class="control-label">目前選擇（需滿 5 顆）</span>
+            <div class="balls-row" id="simSelectedBalls"></div>
+          </div>
+          <div class="sim-struct-tags" id="simStructTags"></div>
+        </div>
+
+        <div class="sim-panels">
+          <div class="sim-box">
+            <div class="sim-box-head">
+              <h3>① 5 年真實歷史對獎（事後回看）</h3>
+              <span class="tag warn-tag">事後回看・非樣本外證據</span>
+            </div>
+            <div id="simLookbackBody" class="sim-box-body"></div>
+          </div>
+
+          <div class="sim-box">
+            <div class="sim-box-head">
+              <h3>② 多期連買超幾何／二項期望值試算</h3>
+              <span class="tag">理論 RTP 55.84% / ROI -44.16%</span>
+            </div>
+            <div class="ev-controls">
+              <label>
+                連買期數 K
+                <input type="number" id="evDrawsInput" min="1" max="2000" value="6" />
+              </label>
+              <label>
+                每期注數 B
+                <input type="number" id="evBetsInput" min="1" max="50" value="1" />
+              </label>
+              <div class="pill-list compact">
+                <button type="button" class="pill ev-preset" data-k="6">6期(1週)</button>
+                <button type="button" class="pill ev-preset" data-k="26">26期(1月)</button>
+                <button type="button" class="pill ev-preset" data-k="316">316期(1年)</button>
+              </div>
+            </div>
+            <div id="simEvBody" class="sim-box-body"></div>
+          </div>
+        </div>
+
+        <div class="sim-gate-note" id="simGateNote"></div>
+      </div>
+    </section>
+
+    <!-- Model & Factor Control Panel -->
+    <section class="card control-card">
+      <div class="control-row">
+        <div class="control-group">
+          <label class="control-label">逐球算式架構</label>
+          <div class="segmented" id="archSwitch">
+            <button type="button" class="seg-btn active" data-arch="ModelA">
+              算式 A：大小排序 5 格逐球法
+            </button>
+            <button type="button" class="seg-btn" data-arch="ModelB">
+              算式 B：無序條件共現接龍法
+            </button>
+          </div>
+        </div>
+
+        <div class="control-group grow">
+          <label class="control-label">條件機率因子（8 種全切換）</label>
+          <div class="pill-list" id="factorPills"></div>
+        </div>
+      </div>
+
+      <div class="formula-strip" id="formulaStrip">
+        <div class="formula-title">目前啟用算式邏輯</div>
+        <div class="formula-desc" id="formulaDesc"></div>
+      </div>
+    </section>
+
+    <!-- Section 1: Next Week 6 Draws Overview -->
+    <section class="section-block">
+      <div class="section-head">
+        <div>
+          <h2>下一週 6 期推估總覽（週一～週六）</h2>
+          <p class="section-sub" id="nextWeekRangeLabel">推估區間載入中...（點擊任一天展開該期 5 球「1 個 1 個」對應機率）</p>
+        </div>
+        <div class="badge-pill" id="trainWindowBadge">訓練視窗：近一年 316 期</div>
+      </div>
+
+      <div class="week-grid" id="weekGrid"></div>
+    </section>
+
+    <!-- Section 2: Ball-by-Ball (1 to 5) Probability Breakdown -->
+    <section class="card breakdown-card">
+      <div class="section-head">
+        <div>
+          <h2 id="breakdownTitle">單期 5 球「1 個 1 個」條件機率拆解</h2>
+          <p class="section-sub" id="breakdownMeta">點選上方任一天查看第 1 球至第 5 球各別條件機率與前 5 候選球分佈</p>
+        </div>
+        <div class="selected-balls" id="selectedSummaryBalls"></div>
+      </div>
+
+      <div class="steps-grid" id="stepsGrid"></div>
+    </section>
+
+    <!-- Section 3: 39-Number Heatmap (Monthly 4-Week & Gap) -->
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2>39 號碼近一年熱度與「每月 4 週（W1–W4）」分佈圖</h2>
+          <p class="section-sub">切換不同維度觀察各號碼在每月第 1～4 週出現次數或當前遺漏期數</p>
+        </div>
+        <div class="pill-list compact" id="heatmapTabs">
+          <button type="button" class="pill active" data-mode="total">近一年總次數</button>
+          <button type="button" class="pill" data-mode="w1">W1 (1–7日)</button>
+          <button type="button" class="pill" data-mode="w2">W2 (8–14日)</button>
+          <button type="button" class="pill" data-mode="w3">W3 (15–21日)</button>
+          <button type="button" class="pill" data-mode="w4">W4 (22日–底)</button>
+          <button type="button" class="pill" data-mode="gap">目前遺漏期數</button>
+        </div>
+      </div>
+      <div class="heatmap-grid" id="heatmapGrid"></div>
+      <div class="heat-detail" id="heatDetail">點擊上方任一號碼格（01～39）查看該號在 W1–W4 各週次數、遺漏期數與 5 代理集成機率。</div>
+    </section>
+
+    <!-- Section 4: Recent Official Draws & Scientific Verification Scorecard -->
+    <section class="two-col">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>台灣彩券最新 12 期官方開獎</h2>
+            <p class="section-sub">直接同步自台彩官方 API（Daily539Result）</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>期別 / 日期</th>
+                <th>週次</th>
+                <th>開獎號碼（大小序）</th>
+                <th>和值</th>
+                <th>奇偶</th>
+              </tr>
+            </thead>
+            <tbody id="recentDrawsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>嚴謹統計檢定與 2026 盲測成績單</h2>
+            <p class="section-sub" id="scorecardRange">基於官方歷史開獎資料實測</p>
+          </div>
+        </div>
+        <div class="kpi-grid" id="scorecardGrid"></div>
+        <div class="verdict-box" id="verdictBox"></div>
+        <div class="auto-note">
+          <strong>🔄 雲端＋本機自動更新機制：</strong>
+          雲端版透過 GitHub Actions 於每週一至週六台灣時間 <strong>21:10</strong> 開獎後自動向台彩官方同步並重新發布（電腦關機也會更新）；本機版伺服器則每 6 小時自動檢查。隨時可點右上角「立即同步更新」刷新最新資料。
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <!-- Fallback data script for offline file:// viewing -->
+  <script src="data/dashboard.js" charset="UTF-8"></script>
+  <script src="app.js" charset="UTF-8"></script>
+</body>
+</html>

@@ -1,2 +1,8 @@
-# taiwan-539-dashboard
-Taiwan Daily 539 statistical verification, 5-agent ensemble &amp; next-week conditional probability dashboard (auto-updated daily via GitHub Actions)
+# 今彩539 逐球條件機率研究與統計驗證儀表板
+
+- **公開線上網址（手機／電腦皆可直接開啟）**：https://jerry20070309-tech.github.io/taiwan-539-dashboard/
+- **雲端自動更新**：透過 GitHub Actions 每週一至週六台灣時間 **21:10**（開獎後）自動向台灣彩券官方 API（`Daily539Result`）同步最新開獎、重算 5 大專屬統計模型與多模式集成，並自動部署更新網頁（電腦關機也能持續更新）。
+
+## 科學驗證原則與聲明
+- 所有分析均基於台灣彩券官方歷史開獎資料（2022–2026，共 1,571 期），嚴格區分樣本內與樣本外盲測，並對多重檢定套用 Bonferroni 與 Benjamini-Hochberg FDR 校正。
+- 今彩539每注 NT\$50，理論返還率約 55.84%（理論 ROI `-44.16%`）。實證盲測結果顯示所有條件模型均未顯著優於完全隨機基準，本專案僅供機率統計與量化回測研究使用，不構成任何投注建議。

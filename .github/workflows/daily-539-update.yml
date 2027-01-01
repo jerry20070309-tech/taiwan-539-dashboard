@@ -1,0 +1,62 @@
+name: Daily 539 Auto-Update & Deploy Pages
+
+on:
+  push:
+    branches: [ main ]
+  schedule:
+    # 13:10 UTC = 21:10 Taipei Time (Mon-Sat, right after 20:30 Daily 539 draw)
+    - cron: '10 13 * * 1-6'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages-539"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Sync latest Taiwan Lottery Daily 539 & recompute models
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        shell: powershell
+        run: |
+          powershell -ExecutionPolicy Bypass -File "scripts/update_site.ps1" -Fast
+
+      - name: Commit updated data back to repository
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        shell: powershell
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ web/data/ reports/
+          $diff = git status --porcelain
+          if ($diff) {
+            $ts = (Get-Date).ToUniversalTime().AddHours(8).ToString("yyyy-MM-dd HH:mm")
+            git commit -m "chore(data): auto-update Daily 539 draws & forecasts ($ts UTC+8)"
+            git push
+          } else {
+            Write-Host "No new draws to commit."
+          }
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload web directory as Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
