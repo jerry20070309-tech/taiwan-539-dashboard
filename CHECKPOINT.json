@@ -3,7 +3,7 @@
     "version":  "2.0.0",
     "status":  "completed",
     "createdAt":  "2027-01-02 00:38:00",
-    "updatedAt":  "2027-01-02 00:43:11",
+    "updatedAt":  "2027-01-02 02:02:50",
     "currentRound":  6,
     "totalRounds":  6,
     "resumeFrom":  null,
@@ -22,8 +22,8 @@
                       "status":  "done",
                       "attempts":  1,
                       "resultFile":  "results/round1_data_audit.json",
-                      "startedAt":  "2027-01-02 00:42:05",
-                      "completedAt":  "2027-01-02 00:42:05",
+                      "startedAt":  "2027-01-02 02:01:57",
+                      "completedAt":  "2027-01-02 02:01:58",
                       "summary":  "共 4077 期 (2014-01-01..2027-01-01)，新增 0 期，異常 0"
                   },
                   {
@@ -33,8 +33,8 @@
                       "status":  "done",
                       "attempts":  1,
                       "resultFile":  "results/round2_feature_discovery.json",
-                      "startedAt":  "2027-01-02 00:42:05",
-                      "completedAt":  "2027-01-02 00:42:07",
+                      "startedAt":  "2027-01-02 02:01:58",
+                      "completedAt":  "2027-01-02 02:01:59",
                       "summary":  "SVD 超越 MP 上界 0/8 (λ1=1.197, MP=1.2369)；傅立葉 FDR 顯著 0/39"
                   },
                   {
@@ -44,9 +44,9 @@
                       "status":  "done",
                       "attempts":  1,
                       "resultFile":  "results/round3_walkforward_948.json",
-                      "startedAt":  "2027-01-02 00:42:07",
-                      "completedAt":  "2027-01-02 00:42:56",
-                      "summary":  "10家族 948期完成｜均中最高 mlp_ensemble=0.6554 (q=0.906)｜最低BCE oof_temp_stacking=0.38296"
+                      "startedAt":  "2027-01-02 02:01:59",
+                      "completedAt":  "2027-01-02 02:02:48",
+                      "summary":  "10家族 946期完成｜均中最高 mlp_ensemble=0.6554 (q=0.9031)｜最低BCE oof_temp_stacking=0.38296"
                   },
                   {
                       "id":  "round4_portfolio_wheeling_backtest",
@@ -55,9 +55,9 @@
                       "status":  "done",
                       "attempts":  1,
                       "resultFile":  "results/round4_portfolio_backtest.json",
-                      "startedAt":  "2027-01-02 00:42:56",
-                      "completedAt":  "2027-01-02 00:42:56",
-                      "summary":  "5注/期×948期完成｜最高ROI overlap_penalized_5t=-76.13% (MC隨機 -42.32%)｜任何注中2+ 51.9%"
+                      "startedAt":  "2027-01-02 02:02:48",
+                      "completedAt":  "2027-01-02 02:02:48",
+                      "summary":  "5注/期×946期完成｜最高ROI overlap_penalized_5t=-76.13% (MC隨機 -42.32%)｜任何注中2+ 51.9%"
                   },
                   {
                       "id":  "round5_statistical_rigor_stability",
@@ -66,8 +66,8 @@
                       "status":  "done",
                       "attempts":  1,
                       "resultFile":  "results/round5_stability_audit.json",
-                      "startedAt":  "2027-01-02 00:42:56",
-                      "completedAt":  "2027-01-02 00:42:56",
+                      "startedAt":  "2027-01-02 02:02:48",
+                      "completedAt":  "2027-01-02 02:02:48",
                       "summary":  "全域14策略 BH-FDR=0/14、Bonf=0/14｜跨年秩相關 ρ(24-25)=0.0424, ρ(25-26)=0.0909"
                   },
                   {
@@ -77,8 +77,8 @@
                       "status":  "done",
                       "attempts":  1,
                       "resultFile":  "results/round6_next_draw_20270102.json",
-                      "startedAt":  "2027-01-02 00:42:56",
-                      "completedAt":  "2027-01-02 00:42:58",
+                      "startedAt":  "2027-01-02 02:02:48",
+                      "completedAt":  "2027-01-02 02:02:50",
                       "summary":  "已產出 2027-01-02 5組候選號碼、總報告 results/continuous_master_report.md 並同步儀表板"
                   }
               ],

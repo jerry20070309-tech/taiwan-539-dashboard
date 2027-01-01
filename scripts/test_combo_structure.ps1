@@ -210,7 +210,7 @@ $outObj = [pscustomobject]@{
     summary        = if ($anySig) {
         "前置檢定達顯著偏離，允許建立精確組合邊際 Agent 6。"
     } else {
-        "2022–2025（$nTrain 期）之 AC 值（p=$($acRes.pValue)）、跨度（p=$($spanRes.pValue)）與連號對數（p=$($consecRes.pValue)）均未顯著偏離 575,757 精確超幾何理論基準（Bonferroni 門檻 $bonfAlpha）。依雙模型共識不建立無效 Agent 6，維持 5 位專精代理（m=5），並將精確理論分佈整合至自訂選號模擬器供結構體檢。"
+        "$($trainDraws[0].year)–$($trainDraws[$nTrain - 1].year)（$nTrain 期）之 AC 值（p=$($acRes.pValue)）、跨度（p=$($spanRes.pValue)）與連號對數（p=$($consecRes.pValue)）均未顯著偏離 575,757 精確超幾何理論基準（Bonferroni 門檻 $bonfAlpha）。依雙模型共識不建立無效 Agent 6，維持 5 位專精代理（m=5），並將精確理論分佈整合至自訂選號模擬器供結構體檢。"
     }
     ac             = $acRes
     span           = $spanRes
@@ -221,7 +221,7 @@ $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 $fullOut = if ([System.IO.Path]::IsPathRooted($OutGatePath)) { $OutGatePath } else { Join-Path (Get-Location) $OutGatePath }
 [System.IO.File]::WriteAllText($fullOut, ($outObj | ConvertTo-Json -Depth 8 -Compress), $utf8NoBom)
 
-Write-Host "Exact 575,757 Pre-Test Gate Complete (2022-2025, N=$nTrain):"
+Write-Host "Exact 575,757 Pre-Test Gate Complete ($($trainDraws[0].year)-$($trainDraws[$nTrain - 1].year), N=$nTrain):"
 Write-Host "  AC Value    : chi2=$($acRes.chi2), df=$($acRes.df), p=$($acRes.pValue)"
 Write-Host "  Span Buckets: chi2=$($spanRes.chi2), df=$($spanRes.df), p=$($spanRes.pValue)"
 Write-Host "  Consec Pairs: chi2=$($consecRes.chi2), df=$($consecRes.df), p=$($consecRes.pValue)"

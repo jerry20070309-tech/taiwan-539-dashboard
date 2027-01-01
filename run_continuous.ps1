@@ -106,7 +106,7 @@ public class Continuous539Engine
     public const int N_BALLS = 39;
     public const double THEO_MEAN = 25.0 / 39.0;
     public const double THEO_VAR = (25.0 / 39.0) * (34.0 / 39.0) * (34.0 / 38.0);
-    public const double THEO_SD = 0.7130750780799482;
+    public static readonly double THEO_SD = Math.Sqrt(THEO_VAR);
     public const double THEO_P = 5.0 / 39.0;
     public static readonly double THEO_BCE = -(THEO_P * Math.Log(THEO_P) + (1.0 - THEO_P) * Math.Log(1.0 - THEO_P));
     public static readonly double THEO_BRIER = THEO_P * (1.0 - THEO_P);
@@ -1614,10 +1614,20 @@ public class Continuous539Engine
         // Assemble Structured Dictionaries for Rounds 3, 4, 5, 6
         // =====================================================================
         List<object> modelList = new List<object>();
+        double[] nextInclStdArr = new double[N_MODELS];
+        bool[] isDegenerateArr = new bool[N_MODELS];
         for (int m = 0; m < N_MODELS; m++)
         {
             double[] nextP = new double[N_BALLS];
-            for (int j = 0; j < N_BALLS; j++) nextP[j] = allProbs[m, nDraws, j];
+            double meanPct = 0.0;
+            for (int j = 0; j < N_BALLS; j++) { nextP[j] = allProbs[m, nDraws, j]; meanPct += nextP[j] * 100.0; }
+            meanPct /= N_BALLS;
+            double varPct = 0.0;
+            for (int j = 0; j < N_BALLS; j++) { double dd = nextP[j] * 100.0 - meanPct; varPct += dd * dd; }
+            double stdPct = Math.Sqrt(varPct / N_BALLS);
+            nextInclStdArr[m] = Math.Round(stdPct, 4);
+            isDegenerateArr[m] = (stdPct < 0.05);
+
             int[] next5 = Top5FromProbs(nextP);
             double[] next5Incl = new double[5];
             for (int k = 0; k < 5; k++) next5Incl[k] = Math.Round(nextP[next5[k] - 1] * 100.0, 2);
@@ -1649,6 +1659,8 @@ public class Continuous539Engine
             mo["totalPrize"] = prizeArr[m];
             mo["totalCost"] = nEval * 50;
             mo["roiPct"] = Math.Round(roiArr[m], 2);
+            mo["inclStdPct"] = nextInclStdArr[m];
+            mo["isDegenerate"] = isDegenerateArr[m];
             mo["nextTop5"] = next5;
             mo["nextTop5Incl"] = next5Incl;
             modelList.Add(mo);
@@ -1677,30 +1689,26 @@ public class Continuous539Engine
             portList.Add(po);
         }
 
-        // Next-Draw 5 Diverse Candidate Sets (from Meta-Stacking, Hedge Bandit, Bagged MLP, Depth-2 GBDT, Overlap-Penalized Coverage)
+        // Next-Draw 5 Diverse Non-Degenerate Candidate Sets
         List<object> nextSets = new List<object>();
-        int[] setModelIdx = new int[] { 9, 8, 1, 2, 3 };
-        string[] setTitles = new string[] {
-            "OOF 溫度校準 8 家族元學習堆疊集成 (Meta-Stacking)",
-            "線上指數權重賭博機 (Online Hedge Bandit)",
-            "3 種子裝袋神經網路 MLP (24→20→1)",
-            "二階深度 2 梯度提升決策樹 GBDT (40棵)",
-            "裝袋隨機森林 (48棵深度3樹模型)"
-        };
-        for (int s = 0; s < 5; s++)
+        int[] setModelPriority = new int[] { 9, 8, 2, 5, 7, 6, 3, 4, 1, 0 };
+        int setCounter = 1;
+        for (int s = 0; s < setModelPriority.Length && nextSets.Count < 5; s++)
         {
-            int mi = setModelIdx[s];
+            int mi = setModelPriority[s];
+            if (isDegenerateArr[mi]) continue;
             double[] np = new double[N_BALLS];
             for (int j = 0; j < N_BALLS; j++) np[j] = allProbs[mi, nDraws, j];
             int[] top5 = Top5FromProbs(np);
             double[] incl = new double[5];
             for (int k = 0; k < 5; k++) incl[k] = Math.Round(np[top5[k] - 1] * 100.0, 2);
             Dictionary<string, object> cs = new Dictionary<string, object>();
-            cs["setNo"] = s + 1;
+            cs["setNo"] = setCounter++;
             cs["modelId"] = modelIds[mi];
-            cs["title"] = setTitles[s];
+            cs["title"] = modelNames[mi];
             cs["nums"] = top5;
             cs["inclPct"] = incl;
+            cs["inclStdPct"] = nextInclStdArr[mi];
             cs["eval948AvgHits"] = Math.Round(avgHitsArr[mi], 4);
             cs["eval948Bce"] = Math.Round(bceArr[mi], 5);
             cs["basis"] = bestParams[mi];
@@ -1963,7 +1971,7 @@ try {
                                 bestBceModel     = $bestBceM["id"]
                                 bestBce          = $bestBceM["bceLogLoss"]
                             }
-                            $task.summary = "10家族 948期完成｜均中最高 $($bestM['id'])=$($bestM['avgHits']) (q=$($bestM['qValue']))｜最低BCE $($bestBceM['id'])=$($bestBceM['bceLogLoss'])"
+                            $task.summary = "10家族 $($b['evalDraws'])期完成｜均中最高 $($bestM['id'])=$($bestM['avgHits']) (q=$($bestM['qValue']))｜最低BCE $($bestBceM['id'])=$($bestBceM['bceLogLoss'])"
                         }
 
                         "round4_portfolio_wheeling_backtest" {
@@ -1979,7 +1987,7 @@ try {
                             }
                             [System.IO.File]::WriteAllText((Join-Path $root $task.resultFile), ($r4 | ConvertTo-Json -Depth 8), $utf8NoBom)
                             $bestP = @($b["portfolios"] | Sort-Object -Property @{Expression={$_["roiPct"]};Descending=$true} | Select-Object -First 1)[0]
-                            $task.summary = "5注/期×948期完成｜最高ROI $($bestP['id'])=$($bestP['roiPct'])% (MC隨機 $($b['mc5TicketRoiPct'])%)｜任何注中2+ $($bestP['anyTicketWin2Pct'])%"
+                            $task.summary = "5注/期×$($b['evalDraws'])期完成｜最高ROI $($bestP['id'])=$($bestP['roiPct'])% (MC隨機 $($b['mc5TicketRoiPct'])%)｜任何注中2+ $($bestP['anyTicketWin2Pct'])%"
                         }
 
                         "round5_statistical_rigor_stability" {
@@ -2038,7 +2046,7 @@ try {
                             [void]$sb.AppendLine("- **Lag-1 ～ Lag-6 全體平均自相關**：$($r2Obj.discovery.lag1To6MeanAutocorr -join ', ')")
                             [void]$sb.AppendLine("")
                             [void]$sb.AppendLine("## 二、Round 3 & 5：10 大模型家族 $($b['evalDraws']) 期樣本外盲測、95% CI 與跨年度穩定性")
-                            [void]$sb.AppendLine("- **基準對照**：超幾何理論均中 **0.6410**、BCE **0.38296**；3,000 次蒙地卡羅隨機選號均中 **$($b['mc1TicketAvgHits'])**、2星+ **$($b['mc1TicketWin2Pct'])%**、均 ROI **$($b['mc1TicketRoiPct'])%**")
+                            [void]$sb.AppendLine("- **基準對照**：超幾何理論均中 **0.6410**、BCE **0.38296**、含頭獎理論 ROI **-44.16%**、**不含頭獎理論 ROI 基準 -71.95%**（$($b['evalDraws']) 期幾乎不可能開出頭獎，實測模型 ROI 應與 -71.95% 比較）；3,000 次蒙地卡羅隨機選號均中 **$($b['mc1TicketAvgHits'])**、2星+ **$($b['mc1TicketWin2Pct'])%**、均 ROI **$($b['mc1TicketRoiPct'])%**")
                             [void]$sb.AppendLine("")
                             [void]$sb.AppendLine("| 模型家族 | $($b['evalDraws'])期均中 (95% CI) | 2星+ | z (p) | 全域 FDR q | BCE (置換p) | 2024 / 2025 / 2026 | 2/3/4/5星 | ROI |")
                             [void]$sb.AppendLine("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")

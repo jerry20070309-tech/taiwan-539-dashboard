@@ -755,7 +755,7 @@
     // Show Pre-Test Gate summary
     const cg = state.data?.comboGate;
     if (cg && gateNote) {
-      gateNote.innerHTML = `<strong>🔬 575,757 精確組合結構前置檢定（2014–2025 共 ${cg.trainDraws} 期）：</strong>${cg.summary}`;
+      gateNote.innerHTML = `<strong>🔬 575,757 精確組合結構前置檢定（${cg.trainPeriod || "全訓練期"} 共 ${cg.trainDraws} 期）：</strong>${cg.summary}`;
     }
 
     // Render EV Calculator regardless of whether 5 balls are picked (pure hypergeometric theory)
@@ -821,7 +821,7 @@
       <span class="tag week-tag">AC=${ac}${acTheo !== undefined ? ` (理論佔 ${acTheo}%)` : ""}</span>
     `;
 
-    // 2) Instant 5-Year (1,571 draws) In-Sample Lookback
+    // 2) Instant Full-History In-Sample Lookback
     const hist = state.data.historyCompact || [];
     const pickSet = new Set(picks);
     const hitCnt = [0, 0, 0, 0, 0, 0];

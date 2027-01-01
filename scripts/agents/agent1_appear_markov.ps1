@@ -309,7 +309,7 @@ for ($lagStep = 1; $lagStep -le 3; $lagStep++) {
     }
 }
 
-Write-Host "=== Appear-Order Diagnostic Tests (Full 1,571 Draws) ==="
+Write-Host "=== Appear-Order Diagnostic Tests (Full $totalDraws Draws) ==="
 Write-Host ("39x5 Position Chi2 = {0:F2} (df={1}, p={2:F4}) | Raw p<0.05: {3}/195 | Bonf(<{4:F6}): {5} | BH-FDR(q<0.05): {6} (min q={7:F4})" -f $chiSqPos, $dfPos, $pPosChiSq, $rawSigCount, $bonfThresh, $bonfSigCount, $bhSigCount, $minQVal)
 foreach ($diag in $lagDiagnostics) {
     Write-Host ("Lag-{0}: MeanOverlap={1:F4} (z={2:F4}, p={3:F4}) | SameAppearPos={4:F4}% (z={5:F4}, p={6:F4})" -f $diag.Lag, $diag.MeanOverlap, $diag.OverlapZ, $diag.OverlapP, $diag.SamePosRatePct, $diag.SamePosZ, $diag.SamePosP)
@@ -577,7 +577,7 @@ Write-Host ("Avg True Prob    : {0:F4}% (Uniform Baseline: 2.5641%)" -f $avgTrue
 # Dates: 2027-01-01 (Fri), 01-02 (Sat), 01-04 (Mon), 01-05 (Tue), 01-06 (Wed), 01-07 (Thu)
 # ==============================================================================
 Write-Host ""
-Write-Host "=== Step 3: Next-Week 6-Draw Multi-Step Markov Forecast (2027-01-01 to 2027-01-07) ==="
+Write-Host "=== Step 3: Next-Week 6-Draw Multi-Step Markov Forecast ==="
 
 # Precompute transition probability matrices from full 1,571-draw $blindState
 $transCross  = New-Object 'double[,,]' 4, 40, 40

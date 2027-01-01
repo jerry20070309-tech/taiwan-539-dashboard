@@ -290,13 +290,23 @@ $fullEnsPath = if ([System.IO.Path]::IsPathRooted($OutEnsemblePath)) { $OutEnsem
 [System.IO.File]::WriteAllText($fullEnsPath, ($ensembleObj | ConvertTo-Json -Depth 10 -Compress), $utf8NoBom)
 
 # --- Write Multi-Agent Research Report (Neutral Statistical Wording per AGENTS.md) ---
+$dataInfoStr = "台灣彩券官方 API"
+if (Test-Path "data/daily539.json") {
+    $dRaw = Get-Content -Path "data/daily539.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+    $dSorted = @($dRaw | Sort-Object period)
+    if ($dSorted.Count -gt 0) {
+        $dataInfoStr = "台灣彩券官方 API（$($dSorted[0].date) ～ $($dSorted[$dSorted.Count - 1].date)，共 $($dSorted.Count) 期）"
+    }
+}
+$nextRangeStr = if ($ensembleDays.Count -gt 0) { "$($ensembleDays[0].date) ～ $($ensembleDays[$ensembleDays.Count - 1].date)" } else { "下一週" }
+
 $bt = '`'
 $sb = New-Object System.Text.StringBuilder
 [void]$sb.AppendLine('# 今彩539「5 大專屬 AI 子代理平行推算與多模式集成」實證報告')
 [void]$sb.AppendLine('')
 [void]$sb.AppendLine("- **產出時間**：$($ensembleObj.generatedAt)")
-[void]$sb.AppendLine('- **資料來源**：台灣彩券官方 API（2022-01-01 ～ 2026-12-31，共 1,571 期）')
-[void]$sb.AppendLine('- **理論隨機基準**：每期均命中 **0.6410 球**、單球均勻份額 **2.5641%**（= 單球入選機率 12.82% ÷ 5）、理論返還率 **55.84%**（ROI **-44.16%**）')
+[void]$sb.AppendLine("- **資料來源**：$dataInfoStr")
+[void]$sb.AppendLine('- **理論隨機基準**：每期均命中 **0.6410 球**、單球均勻份額 **2.5641%**（= 單球入選機率 12.82% ÷ 5）、含頭獎理論 ROI **-44.16%**、**不含頭獎理論 ROI 基準 -71.95%**（316 期實測 ROI 應與 -71.95% 比較）')
 [void]$sb.AppendLine('- **數學處理說明**：所有排序皆採未四捨五入之原始浮點機率；單球入選機率採迭代上限縮放（嚴格維持 39 球總和 = 500%）。')
 [void]$sb.AppendLine('')
 [void]$sb.AppendLine('## 一、5 大專屬子代理 2026 全年盲測（316 期）與多重檢定校正總表')
@@ -311,9 +321,9 @@ foreach ($ag in $agentSummaries) {
 [void]$sb.AppendLine("- **多重檢定總結（5 位子代理）**：未校正 p < 0.05：**$rawSigCount / 5**；Bonferroni（p < $([Math]::Round($bonfAlpha,4))）：**$bonfSigCount / 5**；BH-FDR（q < 0.05）：**$fdrSigCount / 5**。")
 [void]$sb.AppendLine('- **誠實科學結論**：5 種截然不同的數學模型在 2026 嚴格樣本外盲測中**皆未通過顯著性檢定**，真實開出球平均預測份額皆緊貼均勻基準 2.5641%。以下多模式集成僅為歷史條件機率之權重彙整對照，不代表真實預測力提升，亦不構成投注建議。')
 [void]$sb.AppendLine('')
-[void]$sb.AppendLine('## 二、下一週 6 期（2027-01-01 ～ 2027-01-07）三種集成模式排序前 5 號對照')
+[void]$sb.AppendLine("## 二、下一週 6 期（$nextRangeStr）三種集成模式排序前 5 號對照")
 [void]$sb.AppendLine('')
-[void]$sb.AppendLine('| 日期 (星期) | 等權線性前 5 號 | 對數幾何共識前 5 號 | 落球+尾數+圖論主力 (30/35/35) | 等權入選機率 (%) |')
+[void]$sb.AppendLine('| 日期 (星期) | 等權線性前 5 號 | 對數幾何共識前 5 號 | 預設結構配比 (30/35/35) | 等權入選機率 (%) |')
 [void]$sb.AppendLine('| :--- | :---: | :---: | :---: | :---: |')
 foreach ($d in $ensembleDays) {
     $eqStr  = ($d.modes.equalLinear.top5 | ForEach-Object { "${bt}$($_.ToString('00'))${bt}" }) -join "、"
